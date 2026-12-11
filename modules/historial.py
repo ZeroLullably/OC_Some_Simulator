@@ -2,6 +2,36 @@ import streamlit as st
 
 from modules.configuracion import MESES
 from modules.tarjetas import mostrar_tarjeta_compartible
+from modules.apariencia import obtener_colores_tema
+
+
+def mostrar_aviso_concepcion():
+    """Muestra un aviso de concepción adaptado a la paleta."""
+
+    colores = obtener_colores_tema()
+
+    st.markdown(
+        f"""
+        <div style="
+            background-color: {colores['superficie_secundaria']};
+            color: {colores['texto']};
+            border: 1px solid {colores['borde']};
+            border-left: 5px solid {colores['principal']};
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 12px 0 18px 0;
+            box-shadow: none;
+        ">
+            <span style="
+                color: {colores['texto']};
+                font-weight: 500;
+            ">
+                ¡Ocurrió la concepción!
+            </span>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
 
 def mostrar_resultado(registro):
@@ -35,7 +65,7 @@ def mostrar_resultado(registro):
     es_huevos = tipo_cria == "huevos"
     cantidad = len(registro["bebes"])
 
-    st.success("¡Ocurrió la concepción!")
+    mostrar_aviso_concepcion()
 
     col1, col2, col3 = st.columns(3)
 
@@ -50,7 +80,10 @@ def mostrar_resultado(registro):
     )
 
     if registro.get("modo_manual"):
-        col3.metric("Tipo de simulación", "Manual")
+        col3.metric(
+            "Tipo de simulación",
+            "Manual"
+        )
     else:
         col3.metric(
             "Probabilidad por oportunidad",
@@ -58,7 +91,9 @@ def mostrar_resultado(registro):
         )
 
     if registro.get("modo_manual"):
-        st.info("Este resultado fue configurado manualmente.")
+        st.info(
+            "Este resultado fue configurado manualmente."
+        )
     else:
         st.write(
             f"**Mes en que comenzaron los intentos:** "
@@ -77,9 +112,13 @@ def mostrar_resultado(registro):
 
     if not es_huevos:
         if registro.get("identicos"):
-            st.info("Se generó un par de gemelos idénticos.")
+            st.info(
+                "Se generó un par de gemelos idénticos."
+            )
         elif cantidad == 2:
-            st.info("Se generaron mellizos.")
+            st.info(
+                "Se generaron mellizos."
+            )
 
     st.divider()
 
@@ -94,10 +133,17 @@ def mostrar_resultado(registro):
             f"{etiqueta} {i}: {bebe['sexo']} — {bebe['raza']}",
             expanded=True
         ):
-            st.write(f"**Sexo:** {bebe['sexo']}")
-            st.write(f"**Raza principal:** {bebe['raza']}")
+            st.write(
+                f"**Sexo:** {bebe['sexo']}"
+            )
 
-            st.markdown("**Composición genética de linajes:**")
+            st.write(
+                f"**Raza principal:** {bebe['raza']}"
+            )
+
+            st.markdown(
+                "**Composición genética de linajes:**"
+            )
 
             for linaje, porcentaje in bebe.get(
                 "composicion_linajes", {}
@@ -106,7 +152,9 @@ def mostrar_resultado(registro):
                     f"- {linaje}: {porcentaje:.2f}%"
                 )
 
-            st.markdown("**Composición genética de razas:**")
+            st.markdown(
+                "**Composición genética de razas:**"
+            )
 
             for raza, porcentaje in bebe.get(
                 "composicion", {}
@@ -115,7 +163,9 @@ def mostrar_resultado(registro):
                     f"- {raza}: {porcentaje:.2f}%"
                 )
 
-            st.markdown("**Habilidades heredadas:**")
+            st.markdown(
+                "**Habilidades heredadas:**"
+            )
 
             for habilidad in bebe["habilidades"]:
                 st.write(f"- {habilidad}")
@@ -206,6 +256,7 @@ def mostrar_historial():
         f"**Progenitor A:** {progenitor_a['nombre']} "
         f"({progenitor_a['raza']})"
     )
+
     st.write(
         f"**Linaje A:** {progenitor_a['categoria']}"
     )
@@ -214,12 +265,15 @@ def mostrar_historial():
         for linaje, porcentaje in progenitor_a.get(
             "composicion_linajes", {}
         ).items():
-            st.write(f"- {linaje}: {porcentaje:.2f}%")
+            st.write(
+                f"- {linaje}: {porcentaje:.2f}%"
+            )
 
     st.write(
         f"**Progenitor B:** {progenitor_b['nombre']} "
         f"({progenitor_b['raza']})"
     )
+
     st.write(
         f"**Linaje B:** {progenitor_b['categoria']}"
     )
@@ -228,7 +282,9 @@ def mostrar_historial():
         for linaje, porcentaje in progenitor_b.get(
             "composicion_linajes", {}
         ).items():
-            st.write(f"- {linaje}: {porcentaje:.2f}%")
+            st.write(
+                f"- {linaje}: {porcentaje:.2f}%"
+            )
 
     st.write(
         f"**Progenitor gestante:** {registro['gestante']}"
