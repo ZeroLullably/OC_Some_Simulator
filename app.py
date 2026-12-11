@@ -17,6 +17,13 @@ st.set_page_config(
 st.title("OC Reproductive Simulator")
 st.caption("Concepción, descendencia y herencia fantástica")
 
+MESES = [
+    "Enero", "Febrero", "Marzo", "Abril",
+    "Mayo", "Junio", "Julio", "Agosto",
+    "Septiembre", "Octubre", "Noviembre",
+    "Diciembre"
+]
+
 # =====================================================
 # 2. RAZAS POR CATEGORÍA
 # =====================================================
@@ -223,7 +230,6 @@ def probabilidad_base(categoria, edad):
 
     if categoria == "Linaje marino":
         # Perfil narrativo inspirado en cetáceos.
-        # No es un promedio de todos los mamíferos marinos.
         return 0.30
 
     return 0.0
@@ -295,9 +301,14 @@ def calcular_concepcion(
 
         if rng.random() < probabilidad:
 
+            mes_calendario = (
+                (mes_inicio - 1 + mes - 1) % 12
+            ) + 1
+
             return {
                 "concebido": True,
                 "mes": mes,
+                "mes_calendario": mes_calendario,
                 "probabilidad": probabilidad,
                 "multiplicador": multiplicador_efecto,
                 "oportunidades": len(oportunidades)
@@ -306,6 +317,7 @@ def calcular_concepcion(
     return {
         "concebido": False,
         "mes": None,
+        "mes_calendario": None,
         "probabilidad": probabilidad,
         "multiplicador": multiplicador_efecto,
         "oportunidades": len(oportunidades)
@@ -483,8 +495,6 @@ def heredar_habilidades(
 
         else:
 
-            # Linaje minoritario:
-            # 25% de posibilidad de expresar un rasgo.
             if rng.random() < 0.25:
 
                 heredadas.append(
@@ -560,14 +570,14 @@ def generar_hermanos(
             rng
         )
 
-        bebes = [
-            primero,
-            dict(
-                primero,
-                composicion=dict(primero["composicion"]),
-                habilidades=list(primero["habilidades"])
-            )
-        ]
+        segundo = {
+            "sexo": primero["sexo"],
+            "raza": primero["raza"],
+            "composicion": dict(primero["composicion"]),
+            "habilidades": list(primero["habilidades"])
+        }
+
+        bebes = [primero, segundo]
 
     else:
 
@@ -587,7 +597,7 @@ def generar_hermanos(
 
 
 # =====================================================
-# 12. FUNCIONES PARA MOSTRAR RESULTADOS
+# 12. MOSTRAR RESULTADOS
 # =====================================================
 
 def mostrar_resultado(registro):
@@ -595,6 +605,11 @@ def mostrar_resultado(registro):
     if not registro["concebido"]:
 
         st.error("No ocurrió la concepción.")
+
+        st.write(
+            f"**Mes en que comenzaron los intentos:** "
+            f"{MESES[registro['mes_inicio'] - 1]}"
+        )
 
         st.write(
             f"Probabilidad por oportunidad: "
@@ -618,7 +633,7 @@ def mostrar_resultado(registro):
 
     col1.metric(
         "Mes de concepción",
-        registro["mes"]
+        MESES[registro["mes_calendario"] - 1]
     )
 
     col2.metric(
@@ -629,6 +644,21 @@ def mostrar_resultado(registro):
     col3.metric(
         "Probabilidad por oportunidad",
         f"{registro['probabilidad'] * 100:.2f}%"
+    )
+
+    st.write(
+        f"**Mes en que comenzaron los intentos:** "
+        f"{MESES[registro['mes_inicio'] - 1]}"
+    )
+
+    st.write(
+        f"**Mes en que ocurrió la concepción:** "
+        f"{MESES[registro['mes_calendario'] - 1]}"
+    )
+
+    st.write(
+        f"Mes transcurrido desde el inicio: "
+        f"{registro['mes']}."
     )
 
     st.write(
@@ -770,12 +800,7 @@ meses_intento = st.slider(
 mes_inicio = st.selectbox(
     "Mes en que comienzan los intentos",
     list(range(1, 13)),
-    format_func=lambda m: [
-        "Enero", "Febrero", "Marzo", "Abril",
-        "Mayo", "Junio", "Julio", "Agosto",
-        "Septiembre", "Octubre", "Noviembre",
-        "Diciembre"
-    ][m - 1]
+    format_func=lambda m: MESES[m - 1]
 )
 
 st.caption(
@@ -873,8 +898,10 @@ if st.button(
         "gestante": progenitor_gestante["nombre"],
         "efecto": efecto,
         "semilla": int(semilla),
+        "mes_inicio": mes_inicio,
         "concebido": resultado["concebido"],
         "mes": resultado["mes"],
+        "mes_calendario": resultado["mes_calendario"],
         "probabilidad": resultado["probabilidad"],
         "multiplicador": resultado["multiplicador"],
         "oportunidades": resultado["oportunidades"],
@@ -913,7 +940,6 @@ if st.button(
 
     st.session_state.historial.append(registro)
 
-    # Mostrar el registro recién generado al actualizar la página.
     st.session_state["registro_seleccionado"] = (
         registro["numero"] - 1
     )
@@ -943,13 +969,11 @@ if historial:
         nombre_b = r["progenitor_b"]["nombre"]
 
         if r["concebido"]:
-
             resumen = (
-                f"{len(r['bebes'])} bebé(s)"
+                f"{len(r['bebes'])} bebé(s) — "
+                f"{MESES[r['mes_calendario'] - 1]}"
             )
-
         else:
-
             resumen = "Sin concepción"
 
         return (
@@ -1036,8 +1060,7 @@ with st.expander("Notas sobre las probabilidades"):
     **Humanoides**
 
     La curva de fertilidad por edad es una aproximación
-    de modelado basada en referencias humanas. No es una
-    tabla clínica exacta para cada edad.
+    de modelado basada en referencias humanas.
 
     **Ferales**
 
@@ -1057,8 +1080,7 @@ with st.expander("Notas sobre las probabilidades"):
     Se utiliza un perfil inspirado en mamíferos marinos,
     especialmente cetáceos: temporada anual y predominio
     de una sola cría. La probabilidad del 30% es un
-    parámetro narrativo de referencia, no una tasa
-    universal de sirenas, kelpies o mamíferos marinos.
+    parámetro narrativo de referencia.
 
     **Herencia**
 
