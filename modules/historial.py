@@ -5,13 +5,11 @@ from modules.tarjetas import mostrar_tarjeta_compartible
 
 
 def mostrar_resultado(registro):
-
     if not registro["concebido"]:
-
         if registro.get("modo_manual"):
             st.warning(
-                "Concepción establecida manualmente: "
-                "no hubo embarazo."
+                "La simulación se configuró manualmente: "
+                "no hubo concepción."
             )
         else:
             st.error("No ocurrió la concepción.")
@@ -22,16 +20,20 @@ def mostrar_resultado(registro):
             )
 
             st.write(
-                f"Probabilidad por oportunidad: "
+                f"**Probabilidad por oportunidad:** "
                 f"{registro['probabilidad'] * 100:.2f}%"
             )
 
             st.write(
-                f"Oportunidades reproductivas disponibles: "
+                f"**Oportunidades reproductivas disponibles:** "
                 f"{registro['oportunidades']}"
             )
 
         return
+
+    tipo_cria = registro.get("tipo_cria", "bebés")
+    es_huevos = tipo_cria == "huevos"
+    cantidad = len(registro["bebes"])
 
     st.success("¡Ocurrió la concepción!")
 
@@ -43,8 +45,8 @@ def mostrar_resultado(registro):
     )
 
     col2.metric(
-        "Cantidad de bebés",
-        len(registro["bebes"])
+        "Huevos puestos" if es_huevos else "Cantidad de bebés",
+        cantidad
     )
 
     if registro.get("modo_manual"):
@@ -56,48 +58,62 @@ def mostrar_resultado(registro):
         )
 
     if registro.get("modo_manual"):
-
         st.info("Este resultado fue configurado manualmente.")
-
     else:
-
         st.write(
             f"**Mes en que comenzaron los intentos:** "
             f"{MESES[registro['mes_inicio'] - 1]}"
         )
 
         st.write(
-            f"Mes transcurrido desde el inicio: {registro['mes']}."
+            f"**Mes transcurrido desde el inicio:** "
+            f"{registro['mes']}"
         )
 
         st.write(
-            f"Multiplicador del efecto: "
+            f"**Multiplicador del efecto:** "
             f"×{registro['multiplicador']:.2f}"
         )
 
-    if registro.get("identicos"):
-        st.info("Se generó un par de gemelos idénticos.")
-
-    elif len(registro["bebes"]) == 2:
-        st.info("Se generaron mellizos.")
+    if not es_huevos:
+        if registro.get("identicos"):
+            st.info("Se generó un par de gemelos idénticos.")
+        elif cantidad == 2:
+            st.info("Se generaron mellizos.")
 
     st.divider()
-    st.subheader("Descendencia")
+
+    st.subheader(
+        "Huevos puestos" if es_huevos else "Descendencia"
+    )
 
     for i, bebe in enumerate(registro["bebes"], start=1):
+        etiqueta = "Huevo" if es_huevos else "Bebé"
 
         with st.expander(
-            f"Bebé {i}: {bebe['sexo']} — {bebe['raza']}",
+            f"{etiqueta} {i}: {bebe['sexo']} — {bebe['raza']}",
             expanded=True
         ):
-
             st.write(f"**Sexo:** {bebe['sexo']}")
             st.write(f"**Raza principal:** {bebe['raza']}")
 
-            st.markdown("**Composición de linaje:**")
+            st.markdown("**Composición genética de linajes:**")
 
-            for raza, porcentaje in bebe["composicion"].items():
-                st.write(f"- {raza}: {porcentaje:.0f}%")
+            for linaje, porcentaje in bebe.get(
+                "composicion_linajes", {}
+            ).items():
+                st.write(
+                    f"- {linaje}: {porcentaje:.2f}%"
+                )
+
+            st.markdown("**Composición genética de razas:**")
+
+            for raza, porcentaje in bebe.get(
+                "composicion", {}
+            ).items():
+                st.write(
+                    f"- {raza}: {porcentaje:.2f}%"
+                )
 
             st.markdown("**Habilidades heredadas:**")
 
@@ -106,7 +122,6 @@ def mostrar_resultado(registro):
 
 
 def mostrar_historial():
-
     st.divider()
     st.header("6. Historial de simulaciones")
 
@@ -115,170 +130,184 @@ def mostrar_historial():
 
     historial = st.session_state.historial
 
-    if historial:
-
-        indices = list(range(len(historial)))
-
-        def etiqueta_historial(indice):
-
-            r = historial[indice]
-
-            nombre_a = r["progenitor_a"]["nombre"]
-            nombre_b = r["progenitor_b"]["nombre"]
-
-            if r["concebido"]:
-
-                resumen = (
-                    f"{len(r['bebes'])} bebé(s) — "
-                    f"{MESES[r['mes_calendario'] - 1]}"
-                )
-
-            else:
-                resumen = "Sin concepción"
-
-            modo = (
-                "Admin"
-                if r.get("modo_manual")
-                else "Normal"
-            )
-
-            return (
-                f"Simulación {indice + 1} | "
-                f"{modo} | "
-                f"{nombre_a} + {nombre_b} | "
-                f"{resumen}"
-            )
-
-        indice_guardado = st.session_state.get(
-            "registro_seleccionado",
-            len(historial) - 1
-        )
-
-        indice_guardado = min(
-            indice_guardado,
-            len(historial) - 1
-        )
-
-        seleccionado = st.selectbox(
-            "Selecciona una simulación anterior para consultar sus resultados",
-            indices,
-            index=indice_guardado,
-            format_func=etiqueta_historial
-        )
-
-        st.session_state["registro_seleccionado"] = seleccionado
-
-        registro = historial[seleccionado]
-
-        st.subheader(
-            f"Resultado de la simulación {seleccionado + 1}"
-        )
-
-        st.write(
-            f"**Progenitor A:** "
-            f"{registro['progenitor_a']['nombre']} "
-            f"({registro['progenitor_a']['raza']})"
-        )
-
-        st.write(
-            f"**Linaje A:** "
-            f"{registro['progenitor_a']['categoria']}"
-        )
-
-        st.write(
-            f"**Progenitor B:** "
-            f"{registro['progenitor_b']['nombre']} "
-            f"({registro['progenitor_b']['raza']})"
-        )
-
-        st.write(
-            f"**Linaje B:** "
-            f"{registro['progenitor_b']['categoria']}"
-        )
-
-        st.write(
-            f"**Progenitor gestante:** {registro['gestante']}"
-        )
-
-        tipo = (
-            "Manual (Admin)"
-            if registro.get("modo_manual")
-            else "Normal"
-        )
-
-        st.write(f"**Tipo de simulación:** {tipo}")
-        st.write(f"**Efecto:** {registro['efecto']}")
-
-        mostrar_resultado(registro)
-
-        st.divider()
-        st.subheader("Tarjeta de nacimiento")
-
-        st.caption(
-            "Copia la tarjeta como imagen PNG. "
-            "Si el navegador no permite copiarla, "
-            "se descargará automáticamente."
-        )
-
-        mostrar_tarjeta_compartible(registro)
-
-        if st.button("Borrar todo el historial"):
-
-            st.session_state.historial = []
-
-            if "registro_seleccionado" in st.session_state:
-                del st.session_state["registro_seleccionado"]
-
-            st.rerun()
-
-    else:
-
+    if not historial:
         st.caption(
             "Todavía no hay simulaciones guardadas. "
             "Los resultados aparecerán aquí."
         )
+        return
+
+    indices = list(range(len(historial)))
+
+    def etiqueta_historial(indice):
+        registro = historial[indice]
+
+        nombre_a = registro["progenitor_a"]["nombre"]
+        nombre_b = registro["progenitor_b"]["nombre"]
+
+        if registro["concebido"]:
+            cantidad = len(registro["bebes"])
+
+            if registro.get("tipo_cria") == "huevos":
+                resumen = (
+                    f"{cantidad} huevo(s) — "
+                    f"{MESES[registro['mes_calendario'] - 1]}"
+                )
+            else:
+                resumen = (
+                    f"{cantidad} bebé(s) — "
+                    f"{MESES[registro['mes_calendario'] - 1]}"
+                )
+        else:
+            resumen = "Sin concepción"
+
+        modo = (
+            "Admin"
+            if registro.get("modo_manual")
+            else "Normal"
+        )
+
+        return (
+            f"Simulación {indice + 1} | "
+            f"{modo} | "
+            f"{nombre_a} + {nombre_b} | "
+            f"{resumen}"
+        )
+
+    indice_guardado = st.session_state.get(
+        "registro_seleccionado",
+        len(historial) - 1
+    )
+
+    indice_guardado = max(
+        0,
+        min(indice_guardado, len(historial) - 1)
+    )
+
+    seleccionado = st.selectbox(
+        "Selecciona una simulación anterior para consultar sus resultados",
+        indices,
+        index=indice_guardado,
+        format_func=etiqueta_historial
+    )
+
+    st.session_state["registro_seleccionado"] = seleccionado
+
+    registro = historial[seleccionado]
+
+    st.subheader(
+        f"Resultado de la simulación {seleccionado + 1}"
+    )
+
+    progenitor_a = registro["progenitor_a"]
+    progenitor_b = registro["progenitor_b"]
+
+    st.write(
+        f"**Progenitor A:** {progenitor_a['nombre']} "
+        f"({progenitor_a['raza']})"
+    )
+    st.write(
+        f"**Linaje A:** {progenitor_a['categoria']}"
+    )
+
+    if progenitor_a.get("categoria") == "Linaje mixto":
+        for linaje, porcentaje in progenitor_a.get(
+            "composicion_linajes", {}
+        ).items():
+            st.write(f"- {linaje}: {porcentaje:.2f}%")
+
+    st.write(
+        f"**Progenitor B:** {progenitor_b['nombre']} "
+        f"({progenitor_b['raza']})"
+    )
+    st.write(
+        f"**Linaje B:** {progenitor_b['categoria']}"
+    )
+
+    if progenitor_b.get("categoria") == "Linaje mixto":
+        for linaje, porcentaje in progenitor_b.get(
+            "composicion_linajes", {}
+        ).items():
+            st.write(f"- {linaje}: {porcentaje:.2f}%")
+
+    st.write(
+        f"**Progenitor gestante:** {registro['gestante']}"
+    )
+
+    tipo = (
+        "Manual (Admin)"
+        if registro.get("modo_manual")
+        else "Normal"
+    )
+
+    st.write(f"**Tipo de simulación:** {tipo}")
+    st.write(f"**Efecto:** {registro['efecto']}")
+
+    mostrar_resultado(registro)
+
+    st.divider()
+    st.subheader("Tarjeta de nacimiento")
+
+    st.caption(
+        "Copia la tarjeta como imagen PNG. "
+        "Si el navegador no permite copiarla, "
+        "se descargará automáticamente."
+    )
+
+    mostrar_tarjeta_compartible(registro)
+
+    if st.button("Borrar todo el historial"):
+        st.session_state.historial = []
+
+        if "registro_seleccionado" in st.session_state:
+            del st.session_state["registro_seleccionado"]
+
+        st.rerun()
 
 
 def mostrar_notas():
-
     with st.expander("Notas sobre las probabilidades"):
-
         st.markdown("""
         **Humanoides**
 
-        La curva de fertilidad por edad es una aproximación
-        de modelado basada en referencias humanas.
+        Se utiliza una curva de fertilidad por edad y una distribución
+        de descendencia inspirada en frecuencias humanas aproximadas.
 
         **Ferales**
 
-        El perfil feral es ficticio. La temporada principal
-        de celo se representa en invierno.
+        El linaje feral se divide en caninos, felinos, lagomorfos,
+        otros mamíferos, aves y reptiles.
 
-        Las parejas de lobos tienen una distribución especial
-        de camadas: 20% un cachorro, 45% dos y 35% tres.
+        **Aves**
 
-        **Ultratumba**
+        La cantidad representa huevos puestos. Cada huevo se considera
+        una cría que eclosionará y recibe su propio sexo.
 
-        Se utiliza un ciclo cada tres meses y una probabilidad
-        reducida por oportunidad.
+        **Reptiles**
 
-        **Marinos**
+        Se pueden seleccionar perfiles pequeños, serpentinos y grandes.
+        La cantidad representa huevos puestos y cada huevo recibe su
+        propio sexo.
 
-        Se utiliza un perfil inspirado en mamíferos marinos,
-        especialmente cetáceos: temporada anual y predominio
-        de una sola cría. La probabilidad del 30% es un
-        parámetro narrativo de referencia.
+        **Linaje dracónico**
+
+        Es independiente del linaje reptil y utiliza una distribución
+        propia de descendencia.
+
+        **Linaje mixto**
+
+        Los porcentajes representan la composición genética del personaje.
+        En modo automático se distribuyen por partes iguales; en modo
+        manual deben sumar 100%.
 
         **Herencia**
 
-        Los porcentajes raciales son herramientas narrativas.
-        La raza principal expresa sus habilidades habituales.
-        El linaje secundario puede expresar uno o dos rasgos
-        o permanecer latente.
+        Cada progenitor aporta la mitad de la composición genética
+        de la descendencia. Las habilidades se seleccionan según
+        las razas heredadas.
 
         **Modo Admin**
 
-        Permite establecer manualmente la concepción y la
-        cantidad de descendientes. Los rasgos de los bebés
-        continúan generándose aleatoriamente.
+        Permite establecer manualmente si ocurrió la concepción
+        y modificar la cantidad de descendientes.
         """)
