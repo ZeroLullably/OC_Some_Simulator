@@ -1,3 +1,4 @@
+
 import streamlit as st
 
 from modules.interfaz import mostrar_interfaz
@@ -12,14 +13,14 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("OC some simulator")
-st.caption("Concepción, descendencia y herencia fantástica")
-
-# Controles de administración y apariencia en la barra lateral.
+# Barra lateral
 mostrar_modo_admin()
 mostrar_controles_apariencia()
 
-# Secciones principales.
+# Contenido principal
+st.title("OC some simulator")
+st.caption("Concepción, descendencia y herencia fantástica")
+
 mostrar_interfaz()
 mostrar_historial()
 mostrar_notas()
