@@ -2,40 +2,55 @@
 from modules.configuracion import obtener_habilidades
 
 
-def calcular_numero_bebes(categoria, raza_a, raza_b, rng):
-    if raza_a == "Lobo" and raza_b == "Lobo":
-        cantidad = rng.choices(
-            [1, 2, 3],
-            weights=[20, 45, 35],
-            k=1
-        )[0]
+def obtener_distribucion_bebes(categoria, raza_a, raza_b):
+    """
+    Devuelve las probabilidades base (%) para cada cantidad de bebés.
+    Las distribuciones originales se conservan sin cambios.
+    """
 
-        identicos = cantidad == 2 and rng.random() < 0.20
-        return cantidad, identicos
+    if raza_a == "Lobo" and raza_b == "Lobo":
+        return {1: 20.0, 2: 45.0, 3: 35.0}
 
     if categoria == "Linaje feral":
-        cantidad = rng.choices(
-            [1, 2, 3],
-            weights=[55, 30, 15],
-            k=1
-        )[0]
-
-        identicos = cantidad == 2 and rng.random() < 0.20
-        return cantidad, identicos
+        return {1: 55.0, 2: 30.0, 3: 15.0}
 
     if categoria == "Linaje marino":
-        cantidad = rng.choices(
-            [1, 2, 3],
-            weights=[99.5, 0.45, 0.05],
-            k=1
-        )[0]
+        return {1: 99.5, 2: 0.45, 3: 0.05}
 
-        identicos = cantidad == 2 and rng.random() < 0.20
-        return cantidad, identicos
+    return {1: 98.4, 2: 1.5, 3: 0.1}
+
+
+def calcular_numero_bebes(
+    categoria,
+    raza_a,
+    raza_b,
+    rng,
+    probabilidades=None
+):
+    """
+    Elige la cantidad de bebés según la distribución base de su linaje,
+    o según una distribución personalizada (porcentajes del 1 al 20).
+    """
+
+    distribucion = (
+        obtener_distribucion_bebes(categoria, raza_a, raza_b)
+        if probabilidades is None
+        else probabilidades
+    )
+
+    cantidades = [
+        cantidad
+        for cantidad, probabilidad in distribucion.items()
+        if probabilidad > 0
+    ]
+    pesos = [
+        distribucion[cantidad]
+        for cantidad in cantidades
+    ]
 
     cantidad = rng.choices(
-        [1, 2, 3],
-        weights=[98.4, 1.5, 0.1],
+        cantidades,
+        weights=pesos,
         k=1
     )[0]
 
