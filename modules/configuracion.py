@@ -4,7 +4,6 @@ MESES = [
     "Septiembre", "Octubre", "Noviembre", "Diciembre"
 ]
 
-# Categorías principales.
 CATEGORIAS = [
     "Linaje humanoide",
     "Linaje feral",
@@ -14,26 +13,33 @@ CATEGORIAS = [
     "Linaje mixto"
 ]
 
+# --------------------------------------------------
+# LINAJE FERAL
+# --------------------------------------------------
+
 DESCRIPCIONES_FERAL = {
     "Canino": (
-        "Criaturas con características reproductivas semejantes "
-        "a lobos, zorros, perros y otros cánidos."
+        "Criaturas con características semejantes a lobos, "
+        "zorros, perros y otros cánidos."
     ),
     "Felino": (
-        "Criaturas con características semejantes a gatos y otros felinos."
+        "Criaturas con características semejantes a gatos "
+        "y otros felinos."
     ),
     "Lagomorfo": (
-        "Criaturas semejantes a conejos y liebres, generalmente "
-        "con camadas numerosas."
+        "Criaturas semejantes a conejos y liebres, "
+        "generalmente con camadas numerosas."
     ),
     "Otros mamíferos": (
         "Mamíferos que no pertenecen a las categorías anteriores."
     ),
     "Aves": (
-        "Criaturas ovíparas con reproducción y puestas semejantes a las aves."
+        "Criaturas ovíparas con características reproductivas "
+        "semejantes a las aves."
     ),
     "Reptiles": (
-        "Criaturas ovíparas con características semejantes a reptiles."
+        "Criaturas ovíparas con características reproductivas "
+        "semejantes a los reptiles."
     )
 }
 
@@ -84,6 +90,16 @@ RAZAS_FERAL = {
     ]
 }
 
+SUBCATEGORIAS_REPTILES = [
+    "Pequeño",
+    "Serpentino",
+    "Grande"
+]
+
+# --------------------------------------------------
+# RAZAS DE LOS DEMÁS LINAJES
+# --------------------------------------------------
+
 RAZAS_POR_CATEGORIA = {
     "Linaje humanoide": [
         "Humano", "Ángel", "Demonio", "Elfo",
@@ -105,26 +121,78 @@ RAZAS_POR_CATEGORIA = {
     ]
 }
 
-# Modificadores de pareja.
+# --------------------------------------------------
+# LINAJES QUE PUEDEN FORMAR PARTE DE UNO MIXTO
+# --------------------------------------------------
+
+LINAJES_MEZCLABLES = [
+    "Linaje humanoide",
+    "Linaje feral",
+    "Linaje marino",
+    "Linaje de ultratumba",
+    "Linaje dracónico"
+]
+
+# --------------------------------------------------
+# MODIFICADORES GENERALES
+# --------------------------------------------------
+
 MODIFICADORES_CATEGORIA = {
     "Linaje humanoide": 1.00,
-    "Linaje feral": 1.30,
+    "Linaje feral": 1.00,
     "Linaje marino": 1.00,
     "Linaje de ultratumba": 0.50,
-    "Linaje dracónico": 1.00,
-    "Linaje mixto": 1.00
+    "Linaje dracónico": 1.00
 }
+
+# --------------------------------------------------
+# HABILIDADES
+# --------------------------------------------------
 
 HABILIDADES = {
     "Humano": [
         "Fisiología humana",
         "Adaptabilidad"
     ],
+    "Ángel": [
+        "Alas",
+        "Capacidad de curación",
+        "Afinidad celestial"
+    ],
+    "Demonio": [
+        "Cuernos",
+        "Manipulación de emociones",
+        "Afinidad demoníaca"
+    ],
+    "Elfo": [
+        "Sentidos agudizados",
+        "Afinidad con la naturaleza",
+        "Longevidad"
+    ],
+    "Brujo": [
+        "Magia natural",
+        "Sensibilidad a las energías mágicas"
+    ],
+    "Hada": [
+        "Alas",
+        "Generación de polvo mágico",
+        "Cambio de tamaño",
+        "Comunicación con plantas y animales"
+    ],
     "Vampiro": [
         "No aparece en espejos",
         "Visión nocturna",
         "Sensibilidad al sol",
         "Transformación en murciélago"
+    ],
+    "Fantasma": [
+        "Posesión de objetos",
+        "Naturaleza espectral",
+        "Intangibilidad potencial"
+    ],
+    "No muerto": [
+        "Fisiología no muerta",
+        "Resistencia sobrenatural"
     ],
     "Lobo": [
         "Transformación voluntaria",
@@ -194,6 +262,21 @@ HABILIDADES = {
         "Resistencia",
         "Adaptación acuática"
     ],
+    "Sirena": [
+        "Respiración bajo el agua",
+        "Adaptación al medio acuático",
+        "Rasgos marinos"
+    ],
+    "Tritón": [
+        "Respiración bajo el agua",
+        "Adaptación al medio acuático",
+        "Rasgos marinos"
+    ],
+    "Kelpie": [
+        "Forma equina acuática",
+        "Transformación entre forma equina y humanoide",
+        "Afinidad con cuerpos de agua"
+    ],
     "Dragón clásico": [
         "Aliento elemental",
         "Vuelo",
@@ -218,58 +301,6 @@ HABILIDADES = {
         "Gran fuerza",
         "Resistencia",
         "Afinidad con la tierra"
-    ],
-    "Brujo": [
-        "Magia natural",
-        "Sensibilidad a las energías mágicas"
-    ],
-    "Ángel": [
-        "Alas",
-        "Capacidad de curación",
-        "Afinidad celestial"
-    ],
-    "Demonio": [
-        "Cuernos",
-        "Manipulación de emociones",
-        "Afinidad demoníaca"
-    ],
-    "Elfo": [
-        "Sentidos agudizados",
-        "Afinidad con la naturaleza",
-        "Longevidad"
-    ],
-    "Fantasma": [
-        "Posesión de objetos",
-        "Naturaleza espectral",
-        "Intangibilidad potencial"
-    ],
-    "Hada": [
-        "Alas",
-        "Generación de polvo mágico",
-        "Cambio de tamaño",
-        "Comunicación con plantas y animales"
-    ],
-    "Sirena": [
-        "Respiración bajo el agua",
-        "Adaptación al medio acuático",
-        "Rasgos marinos"
-    ],
-    "Tritón": [
-        "Respiración bajo el agua",
-        "Adaptación al medio acuático",
-        "Rasgos marinos"
-    ],
-    "Kelpie": [
-        "Forma equina acuática",
-        "Transformación entre forma equina y humanoide",
-        "Afinidad con cuerpos de agua"
-    ],
-    "No muerto": [
-        "Fisiología no muerta",
-        "Resistencia sobrenatural"
-    ],
-    "Otra": [
-        "Rasgos personalizados por definir"
     ]
 }
 
@@ -279,3 +310,17 @@ def obtener_habilidades(raza):
         raza,
         ["Rasgos personalizados por definir"]
     )
+
+
+def obtener_razas_de_linaje(linaje, categoria_feral=None):
+    """
+    Devuelve las razas disponibles para un linaje.
+    """
+
+    if linaje == "Linaje feral":
+        if categoria_feral not in RAZAS_FERAL:
+            return []
+
+        return RAZAS_FERAL[categoria_feral]
+
+    return RAZAS_POR_CATEGORIA.get(linaje, [])
