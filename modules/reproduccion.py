@@ -1,4 +1,3 @@
-
 import math
 import random
 
@@ -57,11 +56,8 @@ def obtener_categoria_principal(progenitor, rng=None):
     """
     Obtiene el linaje con mayor porcentaje genético.
 
-    Si hay un único linaje predominante, lo devuelve.
-
-    Si dos o más linajes comparten el porcentaje más alto,
-    elige uno al azar utilizando el generador aleatorio
-    de la simulación.
+    Si hay empate en el porcentaje más alto, elige
+    aleatoriamente entre los linajes empatados.
     """
 
     composicion = obtener_composicion_linajes(progenitor)
@@ -131,6 +127,57 @@ def probabilidad_feral(progenitor):
     return 0.60
 
 
+def probabilidad_draconica(progenitor):
+    """
+    Probabilidad base según el tipo de dragón.
+
+    Terrestre y otro dragón:
+        Reptil grande promedio.
+
+    Alado:
+        Promedio de reptil grande y ave grande.
+
+    Serpentino:
+        Reptil serpentino promedio.
+
+    Marino:
+        Promedio de reptil grande y linaje acuático.
+    """
+
+    razas = progenitor.get("razas_por_linaje", {})
+
+    raza = razas.get(
+        "Linaje dracónico",
+        progenitor.get("raza", "")
+    )
+
+    reptil_grande = 0.55
+    ave_grande = 0.70
+    reptil_serpentino = 0.60
+    linaje_acuatico = 0.30
+
+    probabilidades = {
+        "Dragón alado": (
+            reptil_grande + ave_grande
+        ) / 2,
+
+        "Dragón serpentino": reptil_serpentino,
+
+        "Dragón marino": (
+            reptil_grande + linaje_acuatico
+        ) / 2,
+
+        "Dragón terrestre": reptil_grande,
+
+        "Otro dragón": reptil_grande
+    }
+
+    return probabilidades.get(
+        raza,
+        reptil_grande
+    )
+
+
 def probabilidad_simple(progenitor, edad):
     categoria = progenitor["categoria"]
 
@@ -147,7 +194,7 @@ def probabilidad_simple(progenitor, edad):
         return 0.30
 
     if categoria == "Linaje dracónico":
-        return 0.20
+        return probabilidad_draconica(progenitor)
 
     return 0.0
 
@@ -219,7 +266,6 @@ def obtener_oportunidades(categoria, meses, mes_inicio):
             oportunidades.append(i + 1)
 
         elif categoria == "Linaje feral":
-            # Temporada reproductiva representada en enero.
             if mes_calendario == 1:
                 oportunidades.append(i + 1)
 
@@ -273,16 +319,6 @@ def calcular_concepcion(
     efecto,
     rng
 ):
-    """
-    Simula los intentos de concepción.
-
-    El ciclo reproductivo se determina por el linaje
-    predominante del progenitor gestante.
-
-    Si hay empate entre los linajes predominantes,
-    el ciclo se elige al azar.
-    """
-
     oportunidades = obtener_oportunidades_progenitor(
         progenitor_gestante,
         meses_intento,
