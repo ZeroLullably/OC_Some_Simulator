@@ -25,7 +25,7 @@ MESES = [
 ]
 
 # =====================================================
-# 2. RAZAS Y CATEGORÍAS
+# 2. LINAJES Y RAZAS
 # =====================================================
 
 RAZAS_POR_CATEGORIA = {
@@ -142,8 +142,16 @@ HABILIDADES = {
     ]
 }
 
+
+def obtener_habilidades(raza):
+    return HABILIDADES.get(
+        raza,
+        ["Rasgos personalizados por definir"]
+    )
+
+
 # =====================================================
-# 4. FERTILIDAD HUMANA POR EDAD
+# 4. FERTILIDAD HUMANA
 # =====================================================
 
 def fertilidad_humana(edad):
@@ -234,7 +242,7 @@ def calcular_efecto(tipo, rng):
 
 
 # =====================================================
-# 7. CONCEPCIÓN
+# 7. CONCEPCIÓN NORMAL
 # =====================================================
 
 def calcular_concepcion(
@@ -388,9 +396,8 @@ def elegir_raza_principal(composicion, rng):
 # =====================================================
 
 def heredar_habilidades(raza_principal, composicion, rng):
-    habilidades_principales = HABILIDADES.get(
-        raza_principal,
-        ["Rasgos por definir"]
+    habilidades_principales = obtener_habilidades(
+        raza_principal
     )
 
     heredadas = list(habilidades_principales)
@@ -403,13 +410,9 @@ def heredar_habilidades(raza_principal, composicion, rng):
     for raza_secundaria in otras_razas:
         porcentaje = composicion[raza_secundaria]
 
-        habilidades_secundarias = HABILIDADES.get(
-            raza_secundaria,
-            []
+        habilidades_secundarias = obtener_habilidades(
+            raza_secundaria
         )
-
-        if not habilidades_secundarias:
-            continue
 
         if porcentaje >= 40:
             cantidad = min(
@@ -512,7 +515,25 @@ def generar_hermanos(
 
 
 # =====================================================
-# 12. TARJETA DE NACIMIENTO EN PNG
+# 12. GENERAR BEBÉS EN MODO ADMIN
+# =====================================================
+
+def generar_bebes_admin(cantidad, raza_a, raza_b, rng):
+
+    return [
+        generar_bebe(
+            raza_a,
+            raza_b,
+            "Ninguno",
+            None,
+            rng
+        )
+        for _ in range(cantidad)
+    ]
+
+
+# =====================================================
+# 13. TARJETA DE NACIMIENTO PNG
 # =====================================================
 
 def mostrar_tarjeta_compartible(registro):
@@ -568,7 +589,7 @@ def mostrar_tarjeta_compartible(registro):
             </div>
             """
 
-        if registro["identicos"]:
+        if registro.get("identicos"):
             tipo_nacimiento = "Gemelos idénticos"
         elif cantidad == 2:
             tipo_nacimiento = "Mellizos"
@@ -816,7 +837,7 @@ def mostrar_tarjeta_compartible(registro):
                         throw new Error("No se pudo generar el PNG.");
                     }}
 
-                    // PRIMER INTENTO: copiar la imagen.
+                    // Copiar imagen al portapapeles.
                     try {{
 
                         if (
@@ -831,8 +852,7 @@ def mostrar_tarjeta_compartible(registro):
                             await navigator.clipboard.write([item]);
 
                             alert(
-                                "¡Imagen PNG copiada! " +
-                                "Ya puedes pegarla."
+                                "¡Imagen PNG copiada! Ya puedes pegarla."
                             );
 
                             return;
@@ -845,7 +865,7 @@ def mostrar_tarjeta_compartible(registro):
                         );
                     }}
 
-                    // SEGUNDO INTENTO: compartir como archivo.
+                    // Compartir como archivo.
                     try {{
 
                         const archivo = new File(
@@ -875,7 +895,7 @@ def mostrar_tarjeta_compartible(registro):
                         }}
                     }}
 
-                    // ÚLTIMO RECURSO: descargar el PNG.
+                    // Descargar PNG como alternativa.
                     const url = URL.createObjectURL(blob);
                     const enlace = document.createElement("a");
 
@@ -892,8 +912,7 @@ def mostrar_tarjeta_compartible(registro):
                     );
 
                     alert(
-                        "Tu imagen PNG se descargó. " +
-                        "Ya puedes compartirla."
+                        "Tu imagen PNG se descargó. Ya puedes compartirla."
                     );
 
                 }} catch (error) {{
@@ -901,8 +920,7 @@ def mostrar_tarjeta_compartible(registro):
                     console.error(error);
 
                     alert(
-                        "No se pudo generar la imagen. " +
-                        "Intenta nuevamente."
+                        "No se pudo generar la imagen. Intenta nuevamente."
                     );
 
                 }} finally {{
@@ -925,33 +943,36 @@ def mostrar_tarjeta_compartible(registro):
 
 
 # =====================================================
-# 13. MOSTRAR RESULTADOS
+# 14. MOSTRAR RESULTADOS
 # =====================================================
 
 def mostrar_resultado(registro):
 
     if not registro["concebido"]:
 
-        st.error("No ocurrió la concepción.")
+        if registro.get("modo_manual"):
+            st.warning(
+                "Concepción establecida manualmente: "
+                "no hubo embarazo."
+            )
+        else:
+            st.error("No ocurrió la concepción.")
 
-        st.write(
-            f"**Mes en que comenzaron los intentos:** "
-            f"{MESES[registro['mes_inicio'] - 1]}"
-        )
+        if not registro.get("modo_manual"):
+            st.write(
+                f"**Mes en que comenzaron los intentos:** "
+                f"{MESES[registro['mes_inicio'] - 1]}"
+            )
 
-        st.write(
-            f"Probabilidad por oportunidad: "
-            f"{registro['probabilidad'] * 100:.2f}%"
-        )
+            st.write(
+                f"Probabilidad por oportunidad: "
+                f"{registro['probabilidad'] * 100:.2f}%"
+            )
 
-        st.write(
-            f"Oportunidades reproductivas disponibles: "
-            f"{registro['oportunidades']}"
-        )
-
-        st.write(
-            "No hubo embarazo durante el período seleccionado."
-        )
+            st.write(
+                f"Oportunidades reproductivas disponibles: "
+                f"{registro['oportunidades']}"
+            )
 
         return
 
@@ -969,31 +990,33 @@ def mostrar_resultado(registro):
         len(registro["bebes"])
     )
 
-    col3.metric(
-        "Probabilidad por oportunidad",
-        f"{registro['probabilidad'] * 100:.2f}%"
-    )
+    if registro.get("modo_manual"):
+        col3.metric("Tipo de simulación", "Manual")
+    else:
+        col3.metric(
+            "Probabilidad por oportunidad",
+            f"{registro['probabilidad'] * 100:.2f}%"
+        )
 
-    st.write(
-        f"**Mes en que comenzaron los intentos:** "
-        f"{MESES[registro['mes_inicio'] - 1]}"
-    )
+    if registro.get("modo_manual"):
+        st.info("Este resultado fue configurado manualmente.")
 
-    st.write(
-        f"**Mes en que ocurrió la concepción:** "
-        f"{MESES[registro['mes_calendario'] - 1]}"
-    )
+    else:
+        st.write(
+            f"**Mes en que comenzaron los intentos:** "
+            f"{MESES[registro['mes_inicio'] - 1]}"
+        )
 
-    st.write(
-        f"Mes transcurrido desde el inicio: {registro['mes']}."
-    )
+        st.write(
+            f"Mes transcurrido desde el inicio: {registro['mes']}."
+        )
 
-    st.write(
-        f"Multiplicador del efecto: "
-        f"×{registro['multiplicador']:.2f}"
-    )
+        st.write(
+            f"Multiplicador del efecto: "
+            f"×{registro['multiplicador']:.2f}"
+        )
 
-    if registro["identicos"]:
+    if registro.get("identicos"):
         st.info("Se generó un par de gemelos idénticos.")
 
     elif len(registro["bebes"]) == 2:
@@ -1024,7 +1047,7 @@ def mostrar_resultado(registro):
 
 
 # =====================================================
-# 14. INTERFAZ DE PROGENITORES
+# 15. INTERFAZ DE PROGENITORES
 # =====================================================
 
 st.header("1. Configuración de progenitores")
@@ -1091,7 +1114,7 @@ st.divider()
 
 
 # =====================================================
-# 15. CONFIGURACIÓN REPRODUCTIVA
+# 16. CONFIGURACIÓN REPRODUCTIVA
 # =====================================================
 
 st.header("2. Configuración reproductiva")
@@ -1134,7 +1157,7 @@ st.divider()
 
 
 # =====================================================
-# 16. EFECTOS ESPECIALES
+# 17. EFECTOS ESPECIALES
 # =====================================================
 
 st.header("3. Efectos especiales")
@@ -1189,7 +1212,7 @@ st.caption(
 
 
 # =====================================================
-# 17. EJECUTAR SIMULACIÓN
+# 18. EJECUTAR SIMULACIÓN NORMAL
 # =====================================================
 
 st.header("4. Simulación")
@@ -1228,7 +1251,8 @@ if st.button(
         "multiplicador": resultado["multiplicador"],
         "oportunidades": resultado["oportunidades"],
         "identicos": False,
-        "bebes": []
+        "bebes": [],
+        "modo_manual": False
     }
 
     if resultado["concebido"]:
@@ -1266,11 +1290,199 @@ if st.button(
 
 
 # =====================================================
-# 18. HISTORIAL DE SIMULACIONES
+# 19. MODO ADMIN
 # =====================================================
 
 st.divider()
-st.header("5. Historial de simulaciones")
+st.header("5. Modo Admin")
+
+if "admin_activo" not in st.session_state:
+    st.session_state.admin_activo = False
+
+if not st.session_state.admin_activo:
+
+    with st.expander("Acceso de administrador"):
+
+        codigo_admin = st.text_input(
+            "Código de administrador",
+            type="password",
+            key="codigo_admin"
+        )
+
+        if st.button("Desbloquear Admin"):
+
+            if codigo_admin == "010204":
+                st.session_state.admin_activo = True
+                st.rerun()
+            else:
+                st.error("Código incorrecto.")
+
+else:
+
+    st.success("Modo Admin desbloqueado.")
+
+    if st.button("Bloquear Admin"):
+        st.session_state.admin_activo = False
+        st.rerun()
+
+    st.subheader("Simulación manual")
+
+    hubo_concepcion = st.radio(
+        "¿Hubo concepción?",
+        ["Sí", "No"],
+        horizontal=True,
+        key="admin_concepcion"
+    )
+
+    st.markdown("### Progenitor A")
+
+    admin_nombre_a = st.text_input(
+        "Nombre del progenitor A",
+        value="Personaje A",
+        key="admin_nombre_a"
+    )
+
+    admin_categoria_a = st.selectbox(
+        "Linaje del progenitor A",
+        CATEGORIAS,
+        key="admin_categoria_a"
+    )
+
+    admin_raza_a = st.selectbox(
+        "Raza del progenitor A",
+        RAZAS_POR_CATEGORIA[admin_categoria_a],
+        key="admin_raza_a"
+    )
+
+    if admin_raza_a == "Otra":
+
+        admin_raza_a = st.text_input(
+            "Especifica la raza del progenitor A",
+            key="admin_otra_a"
+        ) or "Otra"
+
+    st.markdown("### Progenitor B")
+
+    admin_nombre_b = st.text_input(
+        "Nombre del progenitor B",
+        value="Personaje B",
+        key="admin_nombre_b"
+    )
+
+    admin_categoria_b = st.selectbox(
+        "Linaje del progenitor B",
+        CATEGORIAS,
+        key="admin_categoria_b"
+    )
+
+    admin_raza_b = st.selectbox(
+        "Raza del progenitor B",
+        RAZAS_POR_CATEGORIA[admin_categoria_b],
+        key="admin_raza_b"
+    )
+
+    if admin_raza_b == "Otra":
+
+        admin_raza_b = st.text_input(
+            "Especifica la raza del progenitor B",
+            key="admin_otra_b"
+        ) or "Otra"
+
+    if hubo_concepcion == "Sí":
+
+        st.markdown("### Descendencia")
+
+        cantidad_admin = st.number_input(
+            "¿Cuántos bebés quieres generar?",
+            min_value=1,
+            max_value=20,
+            value=1,
+            step=1,
+            key="admin_cantidad"
+        )
+
+        mes_admin = st.selectbox(
+            "Mes de concepción",
+            list(range(1, 13)),
+            format_func=lambda m: MESES[m - 1],
+            key="admin_mes"
+        )
+
+    if st.button(
+        "Generar simulación Admin",
+        type="primary",
+        use_container_width=True
+    ):
+
+        rng_admin = random.Random()
+
+        registro_admin = {
+            "progenitor_a": {
+                "nombre": admin_nombre_a,
+                "edad": 25,
+                "categoria": admin_categoria_a,
+                "raza": admin_raza_a
+            },
+
+            "progenitor_b": {
+                "nombre": admin_nombre_b,
+                "edad": 25,
+                "categoria": admin_categoria_b,
+                "raza": admin_raza_b
+            },
+
+            "gestante": "Configuración manual",
+            "efecto": "Ninguno",
+            "semilla": 0,
+            "mes_inicio": 1,
+            "concebido": hubo_concepcion == "Sí",
+            "mes": 1 if hubo_concepcion == "Sí" else None,
+            "mes_calendario": (
+                mes_admin if hubo_concepcion == "Sí" else None
+            ),
+            "probabilidad": None,
+            "multiplicador": None,
+            "oportunidades": 0,
+            "identicos": False,
+            "bebes": [],
+            "modo_manual": True
+        }
+
+        if hubo_concepcion == "Sí":
+
+            registro_admin["bebes"] = generar_bebes_admin(
+                int(cantidad_admin),
+                admin_raza_a,
+                admin_raza_b,
+                rng_admin
+            )
+
+        if "historial" not in st.session_state:
+            st.session_state.historial = []
+
+        registro_admin["numero"] = (
+            len(st.session_state.historial) + 1
+        )
+
+        st.session_state.historial.append(registro_admin)
+
+        st.session_state["registro_seleccionado"] = (
+            registro_admin["numero"] - 1
+        )
+
+        st.success(
+            "¡Simulación Admin generada y guardada en el historial!"
+        )
+
+        st.rerun()
+
+
+# =====================================================
+# 20. HISTORIAL DE SIMULACIONES
+# =====================================================
+
+st.divider()
+st.header("6. Historial de simulaciones")
 
 if "historial" not in st.session_state:
     st.session_state.historial = []
@@ -1296,8 +1508,11 @@ if historial:
         else:
             resumen = "Sin concepción"
 
+        modo = "Admin" if r.get("modo_manual") else "Normal"
+
         return (
             f"Simulación {indice + 1} | "
+            f"{modo} | "
             f"{nombre_a} + {nombre_b} | "
             f"{resumen}"
         )
@@ -1334,9 +1549,19 @@ if historial:
     )
 
     st.write(
+        f"**Linaje A:** "
+        f"{registro['progenitor_a']['categoria']}"
+    )
+
+    st.write(
         f"**Progenitor B:** "
         f"{registro['progenitor_b']['nombre']} "
         f"({registro['progenitor_b']['raza']})"
+    )
+
+    st.write(
+        f"**Linaje B:** "
+        f"{registro['progenitor_b']['categoria']}"
     )
 
     st.write(
@@ -1344,11 +1569,12 @@ if historial:
     )
 
     st.write(
-        f"**Efecto:** {registro['efecto']}"
+        f"**Tipo de simulación:** "
+        f"{'Manual (Admin)' if registro.get('modo_manual') else 'Normal'}"
     )
 
     st.write(
-        f"**Semilla:** {registro['semilla']}"
+        f"**Efecto:** {registro['efecto']}"
     )
 
     mostrar_resultado(registro)
@@ -1358,7 +1584,8 @@ if historial:
 
     st.caption(
         "Copia la tarjeta como imagen PNG. "
-        "Si el navegador no permite copiarla, se descargará automáticamente."
+        "Si el navegador no permite copiarla, "
+        "se descargará automáticamente."
     )
 
     mostrar_tarjeta_compartible(registro)
@@ -1381,7 +1608,7 @@ else:
 
 
 # =====================================================
-# 19. NOTAS ESTADÍSTICAS
+# 21. NOTAS
 # =====================================================
 
 with st.expander("Notas sobre las probabilidades"):
@@ -1418,4 +1645,10 @@ with st.expander("Notas sobre las probabilidades"):
     La raza principal expresa sus habilidades habituales.
     El linaje secundario puede expresar uno o dos rasgos
     o permanecer latente.
+
+    **Modo Admin**
+
+    Permite establecer manualmente la concepción y la
+    cantidad de descendientes. Los rasgos de los bebés
+    continúan generándose aleatoriamente.
     """)
