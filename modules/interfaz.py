@@ -9,6 +9,7 @@ from modules.configuracion import (
 from modules.reproduccion import calcular_concepcion
 from modules.bebes import (
     calcular_numero_bebes,
+    obtener_distribucion_bebes,
     generar_hermanos
 )
 
@@ -181,8 +182,67 @@ def mostrar_interfaz():
             key="admin_tipo_cantidad"
         )
 
+        probabilidades_admin = None
+
         if tipo_cantidad == "Aleatorio":
-            st.caption("Se elegirá una cantidad aleatoria entre 1 y 20.")
+            st.caption(
+                "Por defecto se utilizarán las probabilidades establecidas "
+                "para el linaje y la raza de los progenitores."
+            )
+
+            modificar_probabilidades = st.checkbox(
+                "Modificar probabilidades de cantidad",
+                key="admin_modificar_probabilidades"
+            )
+
+            if modificar_probabilidades:
+                distribucion_base = obtener_distribucion_bebes(
+                    progenitor_gestante["categoria"],
+                    progenitor_a["raza"],
+                    progenitor_b["raza"]
+                )
+
+                st.caption(
+                    "Indica qué porcentaje de probabilidad quieres asignar "
+                    "a cada cantidad. La suma debe ser exactamente 100%."
+                )
+
+                probabilidades_admin = {}
+                columnas_probabilidades = st.columns(4)
+
+                for numero in range(1, 21):
+                    clave = (
+                        "admin_probabilidad_bebes",
+                        progenitor_gestante["categoria"],
+                        progenitor_a["raza"],
+                        progenitor_b["raza"],
+                        numero
+                    )
+
+                    if clave not in st.session_state:
+                        st.session_state[clave] = float(
+                            distribucion_base.get(numero, 0.0)
+                        )
+
+                    with columnas_probabilidades[(numero - 1) % 4]:
+                        probabilidades_admin[numero] = st.number_input(
+                            f"{numero} bebé{'s' if numero != 1 else ''} (%)",
+                            min_value=0.0,
+                            max_value=100.0,
+                            step=0.1,
+                            key=clave
+                        )
+
+                total_probabilidades = sum(probabilidades_admin.values())
+                st.write(
+                    f"**Total asignado: {total_probabilidades:.1f}%**"
+                )
+
+                if abs(total_probabilidades - 100.0) > 0.05:
+                    st.warning(
+                        "Ajusta los porcentajes para que sumen 100% "
+                        "antes de generar la simulación."
+                    )
         else:
             cantidad_admin = st.number_input(
                 "Cantidad de bebés",
@@ -222,14 +282,33 @@ def mostrar_interfaz():
         if admin_activo:
             concebido = hubo_concepcion == "Sí"
             if concebido:
-                cantidad = (
-                    rng.randint(1, 20)
-                    if tipo_cantidad == "Aleatorio"
-                    else int(cantidad_admin)
-                )
+                if tipo_cantidad == "Aleatorio":
+                    if probabilidades_admin is not None:
+                        total_probabilidades = sum(
+                            probabilidades_admin.values()
+                        )
+                        if abs(total_probabilidades - 100.0) > 0.05:
+                            st.error(
+                                "No se generó la simulación: las "
+                                "probabilidades deben sumar 100%."
+                            )
+                            st.stop()
+
+                    cantidad, identicos = calcular_numero_bebes(
+                        progenitor_gestante["categoria"],
+                        progenitor_a["raza"],
+                        progenitor_b["raza"],
+                        rng,
+                        probabilidades=probabilidades_admin
+                    )
+                else:
+                    cantidad = int(cantidad_admin)
+                    identicos = False
+
                 mes_calendario = mes_inicio
             else:
                 cantidad = 0
+                identicos = False
                 mes_calendario = None
 
             resultado = {
@@ -273,9 +352,7 @@ def mostrar_interfaz():
         }
 
         if resultado["concebido"]:
-            if admin_activo:
-                identicos = False
-            else:
+            if not admin_activo:
                 cantidad, identicos = calcular_numero_bebes(
                     progenitor_gestante["categoria"],
                     progenitor_a["raza"],
