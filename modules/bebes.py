@@ -1,19 +1,30 @@
 from modules.configuracion import obtener_habilidades
 
 
-# Distribuciones para mamíferos y otros linajes.
+# --------------------------------------------------
+# DISTRIBUCIONES DE CANTIDAD
+# --------------------------------------------------
+
 DISTRIBUCIONES = {
     "Linaje humanoide": {
-        1: 99.59, 2: 0.40, 3: 0.01
+        1: 99.59,
+        2: 0.40,
+        3: 0.01
     },
     "Linaje de ultratumba": {
-        1: 99.59, 2: 0.40, 3: 0.01
+        1: 99.59,
+        2: 0.40,
+        3: 0.01
     },
     "Linaje marino": {
-        1: 99.0, 2: 0.95, 3: 0.05
+        1: 99.0,
+        2: 0.95,
+        3: 0.05
     },
     "Linaje dracónico": {
-        1: 70.0, 2: 25.0, 3: 5.0
+        1: 70.0,
+        2: 25.0,
+        3: 5.0
     }
 }
 
@@ -29,7 +40,7 @@ DISTRIBUCIONES_FERAL = {
         "Perro": {
             1: 5, 2: 10, 3: 20, 4: 30, 5: 35
         },
-        "Otro cánido": {
+        "default": {
             1: 5, 2: 10, 3: 20, 4: 30, 5: 35
         }
     },
@@ -42,9 +53,8 @@ DISTRIBUCIONES_FERAL = {
 
     "Lagomorfo": {
         "default": {
-            1: 1, 2: 2, 3: 7, 4: 15,
-            5: 20, 6: 18, 7: 15, 8: 10,
-            9: 7, 10: 5
+            1: 1, 2: 2, 3: 7, 4: 15, 5: 20,
+            6: 18, 7: 15, 8: 10, 9: 7, 10: 5
         }
     },
 
@@ -66,11 +76,13 @@ DISTRIBUCIONES_FERAL = {
             1: 40, 2: 35, 3: 10,
             4: 8, 5: 5, 6: 2
         },
+
         "Serpentino": {
             1: 3, 2: 3, 3: 3, 4: 3, 5: 3,
             6: 11, 7: 11, 8: 11, 9: 11, 10: 11,
             11: 6, 12: 6, 13: 6, 14: 6, 15: 6
         },
+
         "Grande": {
             1: 2, 2: 2, 3: 2, 4: 2, 5: 2,
             6: 5, 7: 5, 8: 5, 9: 5, 10: 5,
@@ -84,17 +96,134 @@ DISTRIBUCIONES_FERAL = {
 }
 
 
-def es_oviparo(progenitor):
+# --------------------------------------------------
+# COMPOSICIONES GENÉTICAS
+# --------------------------------------------------
+
+def obtener_composicion_linajes(progenitor):
+    if progenitor["categoria"] == "Linaje mixto":
+        return dict(progenitor.get("composicion_linajes", {}))
+
+    return {
+        progenitor["categoria"]: 100.0
+    }
+
+
+def combinar_composiciones_linajes(progenitor_a, progenitor_b):
     """
-    Determina si el perfil reproductivo corresponde a aves o reptiles.
+    Cada progenitor aporta el 50% de la composición genética.
     """
 
-    if progenitor.get("categoria") == "Linaje feral":
+    composicion_a = obtener_composicion_linajes(progenitor_a)
+    composicion_b = obtener_composicion_linajes(progenitor_b)
+
+    resultado = {}
+
+    for linaje, porcentaje in composicion_a.items():
+        resultado[linaje] = (
+            resultado.get(linaje, 0.0) + porcentaje * 0.5
+        )
+
+    for linaje, porcentaje in composicion_b.items():
+        resultado[linaje] = (
+            resultado.get(linaje, 0.0) + porcentaje * 0.5
+        )
+
+    return resultado
+
+
+def obtener_composicion_razas(progenitor):
+    """
+    Convierte las razas de un progenitor en una composición ponderada.
+    """
+
+    if progenitor["categoria"] == "Linaje mixto":
+        composicion_linajes = progenitor.get(
+            "composicion_linajes", {}
+        )
+        razas_por_linaje = progenitor.get(
+            "razas_por_linaje", {}
+        )
+
+        resultado = {}
+
+        for linaje, porcentaje in composicion_linajes.items():
+            raza = razas_por_linaje.get(linaje)
+
+            if raza:
+                resultado[raza] = (
+                    resultado.get(raza, 0.0) + porcentaje
+                )
+
+        return resultado
+
+    return {
+        progenitor["raza"]: 100.0
+    }
+
+
+def combinar_composiciones_razas(
+    progenitor_a,
+    progenitor_b,
+    efecto,
+    raza_favorecida
+):
+    composicion_a = obtener_composicion_razas(progenitor_a)
+    composicion_b = obtener_composicion_razas(progenitor_b)
+
+    resultado = {}
+
+    for raza, porcentaje in composicion_a.items():
+        resultado[raza] = (
+            resultado.get(raza, 0.0) + porcentaje * 0.5
+        )
+
+    for raza, porcentaje in composicion_b.items():
+        resultado[raza] = (
+            resultado.get(raza, 0.0) + porcentaje * 0.5
+        )
+
+    if efecto == "Efecto de linaje" and raza_favorecida:
+        otras_razas = {
+            raza: porcentaje
+            for raza, porcentaje in resultado.items()
+            if raza != raza_favorecida
+        }
+
+        if raza_favorecida in resultado and otras_razas:
+            total_otras = sum(otras_razas.values())
+
+            resultado = {
+                raza_favorecida: 90.0
+            }
+
+            for raza, porcentaje in otras_razas.items():
+                resultado[raza] = (
+                    10.0 * porcentaje / total_otras
+                )
+
+    total = sum(resultado.values())
+
+    if total <= 0:
+        return {"Rasgos personalizados": 100.0}
+
+    return {
+        raza: porcentaje * 100.0 / total
+        for raza, porcentaje in resultado.items()
+    }
+
+
+# --------------------------------------------------
+# IDENTIFICAR SI SE GENERAN HUEVOS
+# --------------------------------------------------
+
+def es_oviparo(progenitor):
+    if progenitor["categoria"] == "Linaje feral":
         return progenitor.get("categoria_feral") in [
             "Aves", "Reptiles"
         ]
 
-    if progenitor.get("categoria") == "Linaje mixto":
+    if progenitor["categoria"] == "Linaje mixto":
         composicion = progenitor.get("composicion_linajes", {})
 
         return (
@@ -107,31 +236,37 @@ def es_oviparo(progenitor):
     return False
 
 
+# --------------------------------------------------
+# DISTRIBUCIÓN DE CADA PROGENITOR
+# --------------------------------------------------
+
 def distribucion_progenitor(progenitor):
     categoria = progenitor["categoria"]
 
     if categoria == "Linaje mixto":
-        composicion = progenitor["composicion_linajes"]
+        composicion = progenitor.get("composicion_linajes", {})
         resultado = {}
 
         for linaje, porcentaje in composicion.items():
             copia = dict(progenitor)
             copia["categoria"] = linaje
 
-            perfil = distribucion_progenitor(copia)
+            distribucion = distribucion_progenitor(copia)
 
-            for cantidad, probabilidad in perfil.items():
+            for cantidad, probabilidad in distribucion.items():
                 resultado[cantidad] = (
-                    resultado.get(cantidad, 0)
-                    + probabilidad * porcentaje / 100
+                    resultado.get(cantidad, 0.0)
+                    + probabilidad * porcentaje / 100.0
                 )
 
         return resultado
 
     if categoria != "Linaje feral":
-        return DISTRIBUCIONES.get(
-            categoria,
-            DISTRIBUCIONES["Linaje humanoide"]
+        return dict(
+            DISTRIBUCIONES.get(
+                categoria,
+                DISTRIBUCIONES["Linaje humanoide"]
+            )
         )
 
     categoria_feral = progenitor.get(
@@ -139,52 +274,80 @@ def distribucion_progenitor(progenitor):
         "Otros mamíferos"
     )
 
-    subcategoria_reptil = progenitor.get(
-        "subcategoria_reptil"
-    )
-
     if categoria_feral == "Reptiles":
-        return DISTRIBUCIONES_FERAL["Reptiles"].get(
-            subcategoria_reptil,
-            DISTRIBUCIONES_FERAL["Reptiles"]["Pequeño"]
+        subcategoria = progenitor.get(
+            "subcategoria_reptil",
+            "Pequeño"
+        )
+
+        return dict(
+            DISTRIBUCIONES_FERAL["Reptiles"].get(
+                subcategoria,
+                DISTRIBUCIONES_FERAL["Reptiles"]["Pequeño"]
+            )
         )
 
     raza = progenitor.get("raza")
 
-    return DISTRIBUCIONES_FERAL[categoria_feral].get(
-        raza,
-        DISTRIBUCIONES_FERAL[categoria_feral]["default"]
+    perfiles = DISTRIBUCIONES_FERAL.get(
+        categoria_feral,
+        DISTRIBUCIONES_FERAL["Otros mamíferos"]
     )
 
+    return dict(
+        perfiles.get(
+            raza,
+            perfiles.get("default", next(iter(perfiles.values())))
+        )
+    )
+
+
+# --------------------------------------------------
+# DISTRIBUCIÓN DE LA PAREJA
+# --------------------------------------------------
 
 def obtener_distribucion_bebes(
     progenitor_a,
     progenitor_b,
     progenitor_gestante
 ):
+    """
+    Para aves y reptiles se utiliza la distribución del progenitor
+    gestante, porque determina la cantidad de huevos puestos.
+
+    Para los demás casos se promedian las distribuciones parentales.
+    """
+
+    if es_oviparo(progenitor_gestante):
+        return distribucion_progenitor(progenitor_gestante)
+
     perfil_a = distribucion_progenitor(progenitor_a)
     perfil_b = distribucion_progenitor(progenitor_b)
 
     cantidades = set(perfil_a) | set(perfil_b)
 
-    distribucion = {
+    resultado = {
         cantidad: (
-            perfil_a.get(cantidad, 0)
-            + perfil_b.get(cantidad, 0)
-        ) / 2
+            perfil_a.get(cantidad, 0.0)
+            + perfil_b.get(cantidad, 0.0)
+        ) / 2.0
         for cantidad in cantidades
     }
 
-    total = sum(distribucion.values())
+    total = sum(resultado.values())
 
     if total <= 0:
         return {1: 100.0}
 
     return {
-        cantidad: porcentaje * 100 / total
-        for cantidad, porcentaje in distribucion.items()
+        cantidad: porcentaje * 100.0 / total
+        for cantidad, porcentaje in resultado.items()
     }
 
+
+# --------------------------------------------------
+# CALCULAR NÚMERO DE BEBÉS O HUEVOS
+# --------------------------------------------------
 
 def calcular_numero_bebes(
     progenitor_a,
@@ -193,32 +356,30 @@ def calcular_numero_bebes(
     rng,
     probabilidades=None
 ):
-    distribucion = (
-        obtener_distribucion_bebes(
+    if probabilidades is None:
+        distribucion = obtener_distribucion_bebes(
             progenitor_a,
             progenitor_b,
             progenitor_gestante
         )
-        if probabilidades is None
-        else probabilidades
-    )
+    else:
+        distribucion = probabilidades
 
-    cantidades = [
-        int(cantidad)
+    distribucion_valida = {
+        int(cantidad): float(probabilidad)
         for cantidad, probabilidad in distribucion.items()
         if float(probabilidad) > 0
-    ]
+    }
 
-    pesos = [
-        float(distribucion[cantidad])
-        for cantidad in cantidades
-    ]
+    total = sum(distribucion_valida.values())
 
-    if not cantidades or sum(pesos) <= 0:
+    if total <= 0:
         raise ValueError(
-            "La distribución debe tener al menos una probabilidad "
-            "mayor que cero."
+            "La distribución debe contener probabilidades mayores que cero."
         )
+
+    cantidades = list(distribucion_valida.keys())
+    pesos = list(distribucion_valida.values())
 
     cantidad = rng.choices(
         cantidades,
@@ -226,60 +387,23 @@ def calcular_numero_bebes(
         k=1
     )[0]
 
-    oviparo = es_oviparo(progenitor_gestante)
-
     # Los huevos no se consideran gemelos idénticos.
+    if es_oviparo(progenitor_gestante):
+        return cantidad, False
+
+    # Aproximación general: un tercio de los pares de gemelos
+    # son idénticos y dos tercios son mellizos.
     identicos = (
-        not oviparo
-        and cantidad == 2
-        and rng.random() < 0.20
+        cantidad == 2
+        and rng.random() < (1 / 3)
     )
 
     return cantidad, identicos
 
 
-def calcular_composicion(
-    raza_a,
-    raza_b,
-    efecto,
-    raza_favorecida
-):
-    if raza_a == raza_b:
-        return {raza_a: 100.0}
-
-    if efecto == "Efecto de linaje":
-        if raza_favorecida == raza_a:
-            return {raza_a: 90.0, raza_b: 10.0}
-
-        return {raza_b: 90.0, raza_a: 10.0}
-
-    return {raza_a: 50.0, raza_b: 50.0}
-
-
-def calcular_composicion_linajes(progenitor_a, progenitor_b):
-    """
-    Cada progenitor aporta la mitad de la composición genética.
-    """
-
-    def obtener_composicion(progenitor):
-        if progenitor["categoria"] == "Linaje mixto":
-            return progenitor["composicion_linajes"]
-
-        return {progenitor["categoria"]: 100.0}
-
-    a = obtener_composicion(progenitor_a)
-    b = obtener_composicion(progenitor_b)
-
-    resultado = {}
-
-    for linaje, porcentaje in a.items():
-        resultado[linaje] = resultado.get(linaje, 0) + porcentaje / 2
-
-    for linaje, porcentaje in b.items():
-        resultado[linaje] = resultado.get(linaje, 0) + porcentaje / 2
-
-    return resultado
-
+# --------------------------------------------------
+# HERENCIA DE HABILIDADES
+# --------------------------------------------------
 
 def elegir_raza_principal(composicion, rng):
     razas = list(composicion.keys())
@@ -293,7 +417,10 @@ def elegir_raza_principal(composicion, rng):
 
 
 def heredar_habilidades(raza_principal, composicion, rng):
-    habilidades_principales = obtener_habilidades(raza_principal)
+    habilidades_principales = obtener_habilidades(
+        raza_principal
+    )
+
     heredadas = list(habilidades_principales)
 
     otras_razas = [
@@ -318,7 +445,7 @@ def heredar_habilidades(raza_principal, composicion, rng):
                 rng.sample(habilidades_secundarias, cantidad)
             )
 
-        elif rng.random() < 0.25:
+        elif rng.random() < porcentaje / 100.0:
             heredadas.append(
                 rng.choice(habilidades_secundarias)
             )
@@ -326,9 +453,13 @@ def heredar_habilidades(raza_principal, composicion, rng):
     return list(dict.fromkeys(heredadas))
 
 
+# --------------------------------------------------
+# GENERAR UNA CRÍA O UN HUEVO
+# --------------------------------------------------
+
 def generar_bebe(
-    raza_a,
-    raza_b,
+    progenitor_a,
+    progenitor_b,
     efecto,
     raza_favorecida,
     rng,
@@ -340,48 +471,63 @@ def generar_bebe(
         k=1
     )[0]
 
-    composicion = calcular_composicion(
-        raza_a,
-        raza_b,
+    composicion_razas = combinar_composiciones_razas(
+        progenitor_a,
+        progenitor_b,
         efecto,
         raza_favorecida
     )
 
     raza_principal = elegir_raza_principal(
-        composicion,
+        composicion_razas,
         rng
     )
 
     habilidades = heredar_habilidades(
         raza_principal,
-        composicion,
+        composicion_razas,
         rng
     )
 
     return {
         "sexo": sexo,
         "raza": raza_principal,
-        "composicion": composicion,
-        "composicion_linajes": composicion_linajes or {},
+        "composicion": composicion_razas,
+        "composicion_linajes": (
+            composicion_linajes
+            if composicion_linajes is not None
+            else combinar_composiciones_linajes(
+                progenitor_a,
+                progenitor_b
+            )
+        ),
         "habilidades": habilidades
     }
 
 
+# --------------------------------------------------
+# GENERAR DESCENDENCIA
+# --------------------------------------------------
+
 def generar_hermanos(
     cantidad,
     identicos,
-    raza_a,
-    raza_b,
+    progenitor_a,
+    progenitor_b,
     efecto,
     raza_favorecida,
     rng,
-    composicion_linajes=None,
     oviparo=False
 ):
+    composicion_linajes = combinar_composiciones_linajes(
+        progenitor_a,
+        progenitor_b
+    )
+
     if cantidad == 2 and identicos and not oviparo:
         primero = generar_bebe(
-            raza_a,
-            raza_b,
+            progenitor_a,
+            progenitor_b,
             efecto,
             raza_favorecida,
             rng,
@@ -400,10 +546,12 @@ def generar_hermanos(
 
         return [primero, segundo]
 
+    # Cada huevo se genera individualmente, por lo que
+    # cada uno recibe su propio sexo y composición.
     return [
         generar_bebe(
-            raza_a,
-            raza_b,
+            progenitor_a,
+            progenitor_b,
             efecto,
             raza_favorecida,
             rng,
@@ -413,14 +561,23 @@ def generar_hermanos(
     ]
 
 
-def generar_bebes_admin(cantidad, raza_a, raza_b, rng):
-    return [
-        generar_bebe(
-            raza_a,
-            raza_b,
-            "Ninguno",
-            None,
-            rng
-        )
-        for _ in range(cantidad)
-    ]
+# --------------------------------------------------
+# COMPATIBILIDAD CON GENERACIÓN ADMINISTRATIVA
+# --------------------------------------------------
+
+def generar_bebes_admin(
+    cantidad,
+    progenitor_a,
+    progenitor_b,
+    rng
+):
+    return generar_hermanos(
+        cantidad,
+        False,
+        progenitor_a,
+        progenitor_b,
+        "Ninguno",
+        None,
+        rng,
+        es_oviparo(progenitor_a)
+    )
