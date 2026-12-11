@@ -1,4 +1,6 @@
+
 import math
+import random
 
 from modules.configuracion import MODIFICADORES_CATEGORIA
 from modules.efectos import calcular_efecto
@@ -51,13 +53,42 @@ def obtener_composicion_linajes(progenitor):
     }
 
 
-def obtener_categoria_principal(progenitor):
+def obtener_categoria_principal(progenitor, rng=None):
+    """
+    Obtiene el linaje con mayor porcentaje genético.
+
+    Si hay un único linaje predominante, lo devuelve.
+
+    Si dos o más linajes comparten el porcentaje más alto,
+    elige uno al azar utilizando el generador aleatorio
+    de la simulación.
+    """
+
     composicion = obtener_composicion_linajes(progenitor)
 
     if not composicion:
         return progenitor["categoria"]
 
-    return max(composicion, key=composicion.get)
+    porcentaje_maximo = max(composicion.values())
+
+    empatados = [
+        linaje
+        for linaje, porcentaje in composicion.items()
+        if math.isclose(
+            porcentaje,
+            porcentaje_maximo,
+            rel_tol=0,
+            abs_tol=0.01
+        )
+    ]
+
+    if len(empatados) == 1:
+        return empatados[0]
+
+    if rng is None:
+        rng = random
+
+    return rng.choice(empatados)
 
 
 # --------------------------------------------------
@@ -171,6 +202,11 @@ def obtener_modificador(progenitor):
 # --------------------------------------------------
 
 def obtener_oportunidades(categoria, meses, mes_inicio):
+    """
+    Devuelve los meses en los que puede ocurrir una concepción
+    según el ciclo reproductivo del linaje.
+    """
+
     oportunidades = []
 
     for i in range(meses):
@@ -198,13 +234,24 @@ def obtener_oportunidades(categoria, meses, mes_inicio):
     return oportunidades
 
 
-def obtener_oportunidades_progenitor(progenitor, meses, mes_inicio):
+def obtener_oportunidades_progenitor(
+    progenitor,
+    meses,
+    mes_inicio,
+    rng=None
+):
     """
     En un linaje mixto se utiliza el ciclo del linaje
-    que tenga el mayor porcentaje genético.
+    con mayor porcentaje genético.
+
+    Si hay empate en el porcentaje más alto, se selecciona
+    aleatoriamente uno de los linajes empatados.
     """
 
-    categoria = obtener_categoria_principal(progenitor)
+    categoria = obtener_categoria_principal(
+        progenitor,
+        rng
+    )
 
     return obtener_oportunidades(
         categoria,
@@ -226,10 +273,21 @@ def calcular_concepcion(
     efecto,
     rng
 ):
+    """
+    Simula los intentos de concepción.
+
+    El ciclo reproductivo se determina por el linaje
+    predominante del progenitor gestante.
+
+    Si hay empate entre los linajes predominantes,
+    el ciclo se elige al azar.
+    """
+
     oportunidades = obtener_oportunidades_progenitor(
         progenitor_gestante,
         meses_intento,
-        mes_inicio
+        mes_inicio,
+        rng
     )
 
     modificador_a = obtener_modificador(progenitor_gestante)
