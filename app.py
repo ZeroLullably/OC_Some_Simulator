@@ -1,3 +1,4 @@
+
 import streamlit as st
 
 from modules.interfaz import mostrar_interfaz
@@ -24,17 +25,17 @@ st.caption("Concepción, descendencia y herencia fantástica")
 
 
 # ==============================================
-# INTERFAZ NORMAL
-# ==============================================
-
-mostrar_interfaz()
-
-
-# ==============================================
 # MODO ADMIN
 # ==============================================
 
 mostrar_modo_admin()
+
+
+# ==============================================
+# INTERFAZ NORMAL
+# ==============================================
+
+mostrar_interfaz()
 
 
 # ==============================================
