@@ -1,7 +1,5 @@
-[theme]
-base = "light"
-primaryColor = "#A66D4D"
-backgroundColor = "#FDF7F2"
-secondaryBackgroundColor = "#F8EDE5"
-textColor = "#51464D"
-font = "sans serif"
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
