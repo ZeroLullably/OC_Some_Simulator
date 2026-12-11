@@ -1,16 +1,19 @@
 import html
+
 import streamlit.components.v1 as components
 
 from modules.configuracion import MESES
 
 
 def mostrar_tarjeta_compartible(registro):
-
-    nombre_a = html.escape(registro["progenitor_a"]["nombre"])
-    nombre_b = html.escape(registro["progenitor_b"]["nombre"])
+    nombre_a = html.escape(
+        str(registro["progenitor_a"]["nombre"])
+    )
+    nombre_b = html.escape(
+        str(registro["progenitor_b"]["nombre"])
+    )
 
     if not registro["concebido"]:
-
         contenido = """
         <h1>¡Anuncio de nacimiento!</h1>
         <h2 class="felicidades">¡Todavía no hay novedades!</h2>
@@ -18,39 +21,59 @@ def mostrar_tarjeta_compartible(registro):
             No hubo concepción durante el período seleccionado.
         </p>
         """
-
         altura = 500
 
     else:
-
         cantidad = len(registro["bebes"])
+        es_huevos = registro.get("tipo_cria") == "huevos"
+
+        etiqueta = "huevos" if es_huevos else "bebés"
+        etiqueta_individual = "Huevo" if es_huevos else "Bebé"
+
         tarjetas_bebes = ""
 
         for i, bebe in enumerate(registro["bebes"], start=1):
+            composicion_razas_html = ""
 
-            composicion_html = ""
-
-            for raza, porcentaje in bebe["composicion"].items():
-
-                composicion_html += (
+            for raza, porcentaje in bebe.get(
+                "composicion", {}
+            ).items():
+                composicion_razas_html += (
                     f"<div>{html.escape(str(raza))}: "
-                    f"{porcentaje:.0f}%</div>"
+                    f"{porcentaje:.1f}%</div>"
+                )
+
+            composicion_linajes_html = ""
+
+            for linaje, porcentaje in bebe.get(
+                "composicion_linajes", {}
+            ).items():
+                composicion_linajes_html += (
+                    f"<div>{html.escape(str(linaje))}: "
+                    f"{porcentaje:.1f}%</div>"
                 )
 
             habilidades_html = "".join(
                 f"<li>{html.escape(str(habilidad))}</li>"
-                for habilidad in bebe["habilidades"]
+                for habilidad in bebe.get("habilidades", [])
             )
 
             tarjetas_bebes += f"""
             <div class="bebe">
-                <h3>Bebé #{i}</h3>
+                <h3>{etiqueta_individual} #{i}</h3>
+
                 <h2>{html.escape(str(bebe["sexo"]))}</h2>
-                <h3 class="raza">{html.escape(str(bebe["raza"]))}</h3>
+
+                <h3 class="raza">
+                    {html.escape(str(bebe["raza"]))}
+                </h3>
 
                 <div class="detalle">
-                    <strong>Composición de linaje</strong>
-                    {composicion_html}
+                    <strong>Composición genética de linajes</strong>
+                    {composicion_linajes_html}
+
+                    <strong>Composición genética de razas</strong>
+                    {composicion_razas_html}
 
                     <strong>Habilidades heredadas</strong>
                     <ul>{habilidades_html}</ul>
@@ -58,9 +81,9 @@ def mostrar_tarjeta_compartible(registro):
             </div>
             """
 
-        if registro.get("identicos"):
+        if registro.get("identicos") and not es_huevos:
             tipo_nacimiento = "Gemelos idénticos"
-        elif cantidad == 2:
+        elif cantidad == 2 and not es_huevos:
             tipo_nacimiento = "Mellizos"
         else:
             tipo_nacimiento = ""
@@ -74,12 +97,15 @@ def mostrar_tarjeta_compartible(registro):
 
         contenido = f"""
         <h1>¡Anuncio de nacimiento!</h1>
+
         <h2 class="felicidades">¡Felicidades!</h2>
 
-        <h1 class="padres">{nombre_a} y {nombre_b}</h1>
+        <h1 class="padres">
+            {nombre_a} y {nombre_b}
+        </h1>
 
         <h2 class="anuncio">
-            ¡Han tenido {cantidad} bebé{"s" if cantidad != 1 else ""}!
+            ¡Han tenido {cantidad} {etiqueta}!
         </h2>
 
         <p class="subtitulo">
@@ -92,7 +118,9 @@ def mostrar_tarjeta_compartible(registro):
             {tarjetas_bebes}
         </div>
 
-        <h3 class="mes">Mes de concepción: {mes}</h3>
+        <h3 class="mes">
+            Mes de concepción: {mes}
+        </h3>
         """
 
         altura = max(900, 650 + cantidad * 390)
@@ -102,7 +130,8 @@ def mostrar_tarjeta_compartible(registro):
     <html lang="es">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="viewport"
+              content="width=device-width, initial-scale=1.0">
 
         <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
@@ -146,6 +175,7 @@ def mostrar_tarjeta_compartible(registro):
                 color: #704052;
                 font-size: 35px;
                 margin: 24px 0;
+                overflow-wrap: anywhere;
             }}
 
             .anuncio {{
@@ -168,7 +198,7 @@ def mostrar_tarjeta_compartible(registro):
             .bebes {{
                 display: flex;
                 flex-wrap: wrap;
-                justify-content: flex-start;
+                justify-content: center;
                 align-items: stretch;
                 gap: 22px;
                 margin: 22px 0;
@@ -207,19 +237,19 @@ def mostrar_tarjeta_compartible(registro):
             }}
 
             .detalle {{
-                font-size: 20px;
-                line-height: 1.35;
+                font-size: 18px;
+                line-height: 1.4;
             }}
 
             .detalle strong {{
                 display: block;
-                margin-top: 5px;
-                font-size: 20px;
+                margin-top: 14px;
+                font-size: 18px;
             }}
 
             .detalle ul {{
                 padding-left: 25px;
-                margin-top: 16px;
+                margin-top: 12px;
                 margin-bottom: 12px;
             }}
 
@@ -260,7 +290,6 @@ def mostrar_tarjeta_compartible(registro):
     </head>
 
     <body>
-
         <div id="tarjeta">
             {contenido}
 
@@ -278,7 +307,6 @@ def mostrar_tarjeta_compartible(registro):
 
         <script>
             async function compartir() {{
-
                 const tarjeta = document.getElementById("tarjeta");
                 const boton = document.getElementById("compartir");
 
@@ -286,7 +314,6 @@ def mostrar_tarjeta_compartible(registro):
                 boton.innerText = "Generando imagen...";
 
                 try {{
-
                     if (typeof html2canvas === "undefined") {{
                         throw new Error("No se pudo cargar html2canvas.");
                     }}
@@ -306,14 +333,11 @@ def mostrar_tarjeta_compartible(registro):
                         throw new Error("No se pudo generar el PNG.");
                     }}
 
-                    // Copiar imagen al portapapeles.
                     try {{
-
                         if (
                             navigator.clipboard &&
                             window.ClipboardItem
                         ) {{
-
                             const item = new ClipboardItem({{
                                 "image/png": blob
                             }});
@@ -326,7 +350,6 @@ def mostrar_tarjeta_compartible(registro):
 
                             return;
                         }}
-
                     }} catch (error) {{
                         console.log(
                             "No se pudo copiar directamente:",
@@ -334,9 +357,7 @@ def mostrar_tarjeta_compartible(registro):
                         );
                     }}
 
-                    // Compartir como archivo.
                     try {{
-
                         const archivo = new File(
                             [blob],
                             "anuncio-de-nacimiento.png",
@@ -348,7 +369,6 @@ def mostrar_tarjeta_compartible(registro):
                             navigator.canShare &&
                             navigator.canShare({{ files: [archivo] }})
                         ) {{
-
                             await navigator.share({{
                                 title: "¡Anuncio de nacimiento!",
                                 files: [archivo]
@@ -356,15 +376,12 @@ def mostrar_tarjeta_compartible(registro):
 
                             return;
                         }}
-
                     }} catch (error) {{
-
                         if (error.name === "AbortError") {{
                             return;
                         }}
                     }}
 
-                    // Descargar PNG como alternativa.
                     const url = URL.createObjectURL(blob);
                     const enlace = document.createElement("a");
 
@@ -385,7 +402,6 @@ def mostrar_tarjeta_compartible(registro):
                     );
 
                 }} catch (error) {{
-
                     console.error(error);
 
                     alert(
@@ -393,13 +409,11 @@ def mostrar_tarjeta_compartible(registro):
                     );
 
                 }} finally {{
-
                     boton.disabled = false;
                     boton.innerText = "Copiar imagen PNG";
                 }}
             }}
         </script>
-
     </body>
     </html>
     """
