@@ -1,3 +1,4 @@
+
 import random
 import streamlit as st
 
@@ -8,19 +9,131 @@ from modules.configuracion import (
 )
 
 from modules.bebes import generar_bebes_admin
+from modules.tarjetas import mostrar_tarjeta_compartible
+
+
+def mostrar_progenitor_admin(letra):
+
+    st.markdown(f"### Progenitor {letra}")
+
+    nombre = st.text_input(
+        f"Nombre del progenitor {letra}",
+        value=f"Personaje {letra}",
+        key=f"admin_nombre_{letra.lower()}"
+    )
+
+    categoria = st.selectbox(
+        f"Linaje del progenitor {letra}",
+        CATEGORIAS,
+        key=f"admin_categoria_{letra.lower()}"
+    )
+
+    raza = st.selectbox(
+        f"Raza del progenitor {letra}",
+        RAZAS_POR_CATEGORIA[categoria],
+        key=f"admin_raza_{letra.lower()}"
+    )
+
+    if raza == "Otra":
+
+        raza = st.text_input(
+            f"Especifica la raza del progenitor {letra}",
+            key=f"admin_otra_{letra.lower()}"
+        ).strip() or "Otra"
+
+    return {
+        "nombre": nombre,
+        "edad": 25,
+        "categoria": categoria,
+        "raza": raza
+    }
+
+
+def mostrar_resultados_admin(registro):
+
+    st.subheader("Resultado de la simulación")
+
+    progenitor_a = registro["progenitor_a"]
+    progenitor_b = registro["progenitor_b"]
+
+    st.markdown(
+        f"**{progenitor_a['nombre']}** "
+        f"({progenitor_a['raza']}) + "
+        f"**{progenitor_b['nombre']}** "
+        f"({progenitor_b['raza']})"
+    )
+
+    if not registro["concebido"]:
+
+        st.warning("No hubo concepción en esta simulación.")
+        return
+
+    st.success("¡La concepción fue confirmada!")
+
+    st.write(
+        f"**Mes de concepción:** "
+        f"{MESES[registro['mes_calendario'] - 1]}"
+    )
+
+    st.write(
+        f"**Cantidad de bebés:** {len(registro['bebes'])}"
+    )
+
+    if registro.get("identicos"):
+        st.info("Se generó un par de gemelos idénticos.")
+
+    elif len(registro["bebes"]) == 2:
+        st.info("Se generaron mellizos.")
+
+    st.divider()
+    st.markdown("### Descendencia")
+
+    for i, bebe in enumerate(registro["bebes"], start=1):
+
+        with st.expander(
+            f"Bebé {i}: {bebe['sexo']} — {bebe['raza']}",
+            expanded=True
+        ):
+
+            st.write(f"**Sexo:** {bebe['sexo']}")
+            st.write(f"**Raza principal:** {bebe['raza']}")
+
+            st.markdown("**Composición de linaje:**")
+
+            for raza, porcentaje in bebe["composicion"].items():
+                st.write(f"- {raza}: {porcentaje:.0f}%")
+
+            st.markdown("**Habilidades heredadas:**")
+
+            for habilidad in bebe["habilidades"]:
+                st.write(f"- {habilidad}")
+
+    st.divider()
+    st.markdown("### Tarjeta de nacimiento")
+
+    st.caption(
+        "Puedes copiar o descargar la tarjeta para compartir "
+        "el resultado."
+    )
+
+    mostrar_tarjeta_compartible(registro)
 
 
 def mostrar_modo_admin():
 
-    st.divider()
-    st.header("5. Modo Admin")
+    # ==========================================
+    # ACCESO ADMIN EN LA BARRA LATERAL
+    # ==========================================
 
     if "admin_activo" not in st.session_state:
         st.session_state.admin_activo = False
 
-    if not st.session_state.admin_activo:
+    with st.sidebar:
 
-        with st.expander("Acceso de administrador"):
+        st.divider()
+        st.subheader("Modo Admin")
+
+        if not st.session_state.admin_activo:
 
             codigo_admin = st.text_input(
                 "Código de administrador",
@@ -28,7 +141,11 @@ def mostrar_modo_admin():
                 key="codigo_admin"
             )
 
-            if st.button("Desbloquear Admin"):
+            if st.button(
+                "Desbloquear Admin",
+                use_container_width=True,
+                key="desbloquear_admin"
+            ):
 
                 if codigo_admin == "010204":
                     st.session_state.admin_activo = True
@@ -37,15 +154,47 @@ def mostrar_modo_admin():
                 else:
                     st.error("Código incorrecto.")
 
-    else:
+        else:
 
-        st.success("Modo Admin desbloqueado.")
+            st.success("Admin desbloqueado")
 
-        if st.button("Bloquear Admin"):
-            st.session_state.admin_activo = False
-            st.rerun()
+            if st.button(
+                "Bloquear Admin",
+                use_container_width=True,
+                key="bloquear_admin"
+            ):
+                st.session_state.admin_activo = False
+                st.rerun()
 
-        st.subheader("Simulación manual")
+    # Si no está desbloqueado, no mostrar el panel.
+    if not st.session_state.admin_activo:
+        return
+
+    # ==========================================
+    # DISTRIBUCIÓN PRINCIPAL
+    # ==========================================
+
+    st.divider()
+    st.header("Modo Admin")
+    st.caption(
+        "Configura manualmente una simulación y consulta "
+        "los resultados en esta misma sección."
+    )
+
+    columna_configuracion, columna_resultados = st.columns(
+        [0.9, 1.5],
+        gap="large"
+    )
+
+    # ==========================================
+    # COLUMNA IZQUIERDA: CONFIGURACIÓN
+    # ==========================================
+
+    with columna_configuracion:
+
+        st.subheader("Configuración")
+
+        st.markdown("### Concepción")
 
         hubo_concepcion = st.radio(
             "¿Hubo concepción?",
@@ -54,84 +203,47 @@ def mostrar_modo_admin():
             key="admin_concepcion"
         )
 
-        # ==========================================
-        # PROGENITOR A
-        # ==========================================
+        st.divider()
 
-        st.markdown("### Progenitor A")
+        progenitor_a = mostrar_progenitor_admin("A")
 
-        admin_nombre_a = st.text_input(
-            "Nombre del progenitor A",
-            value="Personaje A",
-            key="admin_nombre_a"
-        )
+        st.divider()
 
-        admin_categoria_a = st.selectbox(
-            "Linaje del progenitor A",
-            CATEGORIAS,
-            key="admin_categoria_a"
-        )
+        progenitor_b = mostrar_progenitor_admin("B")
 
-        admin_raza_a = st.selectbox(
-            "Raza del progenitor A",
-            RAZAS_POR_CATEGORIA[admin_categoria_a],
-            key="admin_raza_a"
-        )
+        st.divider()
 
-        if admin_raza_a == "Otra":
-
-            admin_raza_a = st.text_input(
-                "Especifica la raza del progenitor A",
-                key="admin_otra_a"
-            ) or "Otra"
-
-        # ==========================================
-        # PROGENITOR B
-        # ==========================================
-
-        st.markdown("### Progenitor B")
-
-        admin_nombre_b = st.text_input(
-            "Nombre del progenitor B",
-            value="Personaje B",
-            key="admin_nombre_b"
-        )
-
-        admin_categoria_b = st.selectbox(
-            "Linaje del progenitor B",
-            CATEGORIAS,
-            key="admin_categoria_b"
-        )
-
-        admin_raza_b = st.selectbox(
-            "Raza del progenitor B",
-            RAZAS_POR_CATEGORIA[admin_categoria_b],
-            key="admin_raza_b"
-        )
-
-        if admin_raza_b == "Otra":
-
-            admin_raza_b = st.text_input(
-                "Especifica la raza del progenitor B",
-                key="admin_otra_b"
-            ) or "Otra"
-
-        # ==========================================
-        # DESCENDENCIA
-        # ==========================================
+        cantidad_admin = 1
+        mes_admin = 1
 
         if hubo_concepcion == "Sí":
 
             st.markdown("### Descendencia")
 
-            cantidad_admin = st.number_input(
-                "¿Cuántos bebés quieres generar?",
-                min_value=1,
-                max_value=20,
-                value=1,
-                step=1,
-                key="admin_cantidad"
+            tipo_cantidad = st.radio(
+                "Cantidad de bebés",
+                ["Azar", "Manual"],
+                horizontal=True,
+                key="admin_tipo_cantidad"
             )
+
+            if tipo_cantidad == "Azar":
+
+                st.info(
+                    "La cantidad se decidirá aleatoriamente "
+                    "entre 1 y 20 bebés."
+                )
+
+            else:
+
+                cantidad_admin = st.number_input(
+                    "¿Cuántos bebés quieres generar?",
+                    min_value=1,
+                    max_value=20,
+                    value=1,
+                    step=1,
+                    key="admin_cantidad"
+                )
 
             mes_admin = st.selectbox(
                 "Mes de concepción",
@@ -140,56 +252,60 @@ def mostrar_modo_admin():
                 key="admin_mes"
             )
 
-        # ==========================================
-        # GENERAR SIMULACIÓN ADMIN
-        # ==========================================
+        st.divider()
 
         if st.button(
             "Generar simulación Admin",
             type="primary",
-            use_container_width=True
+            use_container_width=True,
+            key="generar_simulacion_admin"
         ):
 
             rng_admin = random.Random()
 
-            registro_admin = {
-                "progenitor_a": {
-                    "nombre": admin_nombre_a,
-                    "edad": 25,
-                    "categoria": admin_categoria_a,
-                    "raza": admin_raza_a
-                },
+            if hubo_concepcion == "Sí":
 
-                "progenitor_b": {
-                    "nombre": admin_nombre_b,
-                    "edad": 25,
-                    "categoria": admin_categoria_b,
-                    "raza": admin_raza_b
-                },
+                if tipo_cantidad == "Azar":
+                    cantidad_final = rng_admin.randint(1, 20)
+                else:
+                    cantidad_final = int(cantidad_admin)
+
+            else:
+                cantidad_final = 0
+
+            registro_admin = {
+                "progenitor_a": dict(progenitor_a),
+                "progenitor_b": dict(progenitor_b),
 
                 "gestante": "Configuración manual",
                 "efecto": "Ninguno",
                 "semilla": 0,
                 "mes_inicio": 1,
+
                 "concebido": hubo_concepcion == "Sí",
+
                 "mes": 1 if hubo_concepcion == "Sí" else None,
+
                 "mes_calendario": (
                     mes_admin if hubo_concepcion == "Sí" else None
                 ),
+
                 "probabilidad": None,
                 "multiplicador": None,
                 "oportunidades": 0,
+
                 "identicos": False,
                 "bebes": [],
+
                 "modo_manual": True
             }
 
             if hubo_concepcion == "Sí":
 
                 registro_admin["bebes"] = generar_bebes_admin(
-                    int(cantidad_admin),
-                    admin_raza_a,
-                    admin_raza_b,
+                    cantidad_final,
+                    progenitor_a["raza"],
+                    progenitor_b["raza"],
                     rng_admin
                 )
 
@@ -206,8 +322,27 @@ def mostrar_modo_admin():
                 registro_admin["numero"] - 1
             )
 
-            st.success(
-                "¡Simulación Admin generada y guardada en el historial!"
-            )
+            st.session_state["admin_ultimo_registro"] = registro_admin
 
             st.rerun()
+
+    # ==========================================
+    # COLUMNA DERECHA: RESULTADOS
+    # ==========================================
+
+    with columna_resultados:
+
+        st.subheader("Resultados")
+
+        registro = st.session_state.get("admin_ultimo_registro")
+
+        if registro is None:
+
+            st.info(
+                "Los resultados de tu simulación aparecerán aquí "
+                "cuando presiones «Generar simulación Admin»."
+            )
+
+        else:
+
+            mostrar_resultados_admin(registro)
