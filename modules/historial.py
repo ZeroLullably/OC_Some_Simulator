@@ -1,32 +1,35 @@
 import streamlit as st
 
 from modules.configuracion import MESES
+from modules.tarjetas import mostrar_tarjeta_compartible
 
 
 def mostrar_resultado(registro):
 
     if not registro["concebido"]:
 
-        st.error("No ocurrió la concepción.")
+        if registro.get("modo_manual"):
+            st.warning(
+                "Concepción establecida manualmente: "
+                "no hubo embarazo."
+            )
+        else:
+            st.error("No ocurrió la concepción.")
 
-        st.write(
-            f"**Mes en que comenzaron los intentos:** "
-            f"{MESES[registro['mes_inicio'] - 1]}"
-        )
+            st.write(
+                f"**Mes en que comenzaron los intentos:** "
+                f"{MESES[registro['mes_inicio'] - 1]}"
+            )
 
-        st.write(
-            f"Probabilidad por oportunidad: "
-            f"{registro['probabilidad'] * 100:.2f}%"
-        )
+            st.write(
+                f"Probabilidad por oportunidad: "
+                f"{registro['probabilidad'] * 100:.2f}%"
+            )
 
-        st.write(
-            f"Oportunidades reproductivas disponibles: "
-            f"{registro['oportunidades']}"
-        )
-
-        st.write(
-            "No hubo embarazo durante el período seleccionado."
-        )
+            st.write(
+                f"Oportunidades reproductivas disponibles: "
+                f"{registro['oportunidades']}"
+            )
 
         return
 
@@ -44,32 +47,35 @@ def mostrar_resultado(registro):
         len(registro["bebes"])
     )
 
-    col3.metric(
-        "Probabilidad por oportunidad",
-        f"{registro['probabilidad'] * 100:.2f}%"
-    )
+    if registro.get("modo_manual"):
+        col3.metric("Tipo de simulación", "Manual")
+    else:
+        col3.metric(
+            "Probabilidad por oportunidad",
+            f"{registro['probabilidad'] * 100:.2f}%"
+        )
 
-    st.write(
-        f"**Mes en que comenzaron los intentos:** "
-        f"{MESES[registro['mes_inicio'] - 1]}"
-    )
+    if registro.get("modo_manual"):
 
-    st.write(
-        f"**Mes en que ocurrió la concepción:** "
-        f"{MESES[registro['mes_calendario'] - 1]}"
-    )
+        st.info("Este resultado fue configurado manualmente.")
 
-    st.write(
-        f"Mes transcurrido desde el inicio: "
-        f"{registro['mes']}."
-    )
+    else:
 
-    st.write(
-        f"Multiplicador del efecto: "
-        f"×{registro['multiplicador']:.2f}"
-    )
+        st.write(
+            f"**Mes en que comenzaron los intentos:** "
+            f"{MESES[registro['mes_inicio'] - 1]}"
+        )
 
-    if registro["identicos"]:
+        st.write(
+            f"Mes transcurrido desde el inicio: {registro['mes']}."
+        )
+
+        st.write(
+            f"Multiplicador del efecto: "
+            f"×{registro['multiplicador']:.2f}"
+        )
+
+    if registro.get("identicos"):
         st.info("Se generó un par de gemelos idénticos.")
 
     elif len(registro["bebes"]) == 2:
@@ -91,10 +97,7 @@ def mostrar_resultado(registro):
             st.markdown("**Composición de linaje:**")
 
             for raza, porcentaje in bebe["composicion"].items():
-
-                st.write(
-                    f"- {raza}: {porcentaje:.0f}%"
-                )
+                st.write(f"- {raza}: {porcentaje:.0f}%")
 
             st.markdown("**Habilidades heredadas:**")
 
@@ -105,7 +108,7 @@ def mostrar_resultado(registro):
 def mostrar_historial():
 
     st.divider()
-    st.header("5. Historial de simulaciones")
+    st.header("6. Historial de simulaciones")
 
     if "historial" not in st.session_state:
         st.session_state.historial = []
@@ -133,8 +136,15 @@ def mostrar_historial():
             else:
                 resumen = "Sin concepción"
 
+            modo = (
+                "Admin"
+                if r.get("modo_manual")
+                else "Normal"
+            )
+
             return (
                 f"Simulación {indice + 1} | "
+                f"{modo} | "
                 f"{nombre_a} + {nombre_b} | "
                 f"{resumen}"
             )
@@ -171,24 +181,46 @@ def mostrar_historial():
         )
 
         st.write(
+            f"**Linaje A:** "
+            f"{registro['progenitor_a']['categoria']}"
+        )
+
+        st.write(
             f"**Progenitor B:** "
             f"{registro['progenitor_b']['nombre']} "
             f"({registro['progenitor_b']['raza']})"
         )
 
         st.write(
+            f"**Linaje B:** "
+            f"{registro['progenitor_b']['categoria']}"
+        )
+
+        st.write(
             f"**Progenitor gestante:** {registro['gestante']}"
         )
 
-        st.write(
-            f"**Efecto:** {registro['efecto']}"
+        tipo = (
+            "Manual (Admin)"
+            if registro.get("modo_manual")
+            else "Normal"
         )
 
-        st.write(
-            f"**Semilla:** {registro['semilla']}"
-        )
+        st.write(f"**Tipo de simulación:** {tipo}")
+        st.write(f"**Efecto:** {registro['efecto']}")
 
         mostrar_resultado(registro)
+
+        st.divider()
+        st.subheader("Tarjeta de nacimiento")
+
+        st.caption(
+            "Copia la tarjeta como imagen PNG. "
+            "Si el navegador no permite copiarla, "
+            "se descargará automáticamente."
+        )
+
+        mostrar_tarjeta_compartible(registro)
 
         if st.button("Borrar todo el historial"):
 
@@ -243,4 +275,10 @@ def mostrar_notas():
         La raza principal expresa sus habilidades habituales.
         El linaje secundario puede expresar uno o dos rasgos
         o permanecer latente.
+
+        **Modo Admin**
+
+        Permite establecer manualmente la concepción y la
+        cantidad de descendientes. Los rasgos de los bebés
+        continúan generándose aleatoriamente.
         """)
