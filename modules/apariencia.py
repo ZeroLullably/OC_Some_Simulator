@@ -5,33 +5,45 @@ import streamlit as st
 PALETAS = {
     "Amarillo": {
         "claro": "#FAEDCB",
-        "oscuro": "#8C7444"
+        "oscuro": "#8C7444",
+        "acento_claro": "#92743A",
+        "acento_oscuro": "#E8CB83"
     },
     "Menta": {
         "claro": "#C9E4DE",
-        "oscuro": "#5C9187"
+        "oscuro": "#5C9187",
+        "acento_claro": "#477F73",
+        "acento_oscuro": "#9AD8CB"
     },
     "Azul": {
         "claro": "#C6DEF1",
-        "oscuro": "#5D82A5"
+        "oscuro": "#5D82A5",
+        "acento_claro": "#527A9D",
+        "acento_oscuro": "#A4CBEA"
     },
     "Lavanda": {
         "claro": "#DBCDF0",
-        "oscuro": "#806A9F"
+        "oscuro": "#806A9F",
+        "acento_claro": "#80649F",
+        "acento_oscuro": "#C5ADE8"
     },
     "Rosa": {
         "claro": "#F2C6DE",
-        "oscuro": "#A56A8A"
+        "oscuro": "#A56A8A",
+        "acento_claro": "#A45D82",
+        "acento_oscuro": "#E9A9CC"
     },
     "Durazno": {
         "claro": "#F7D9C4",
-        "oscuro": "#A9785B"
+        "oscuro": "#A9785B",
+        "acento_claro": "#A66D4D",
+        "acento_oscuro": "#E8B28F"
     }
 }
 
 
 def mezclar_colores(color_a, color_b, proporcion):
-    """Mezcla dos colores HEX. proporcion=0 devuelve A; 1 devuelve B."""
+    """Mezcla dos colores HEX."""
 
     color_a = color_a.lstrip("#")
     color_b = color_b.lstrip("#")
@@ -48,7 +60,7 @@ def mezclar_colores(color_a, color_b, proporcion):
 
 
 def obtener_colores_tema():
-    """Devuelve los colores efectivos para la interfaz y las tarjetas PNG."""
+    """Obtiene los colores activos para la interfaz y las tarjetas."""
 
     seleccion = st.session_state.get(
         "paletas_aplicadas",
@@ -58,7 +70,7 @@ def obtener_colores_tema():
     seleccion = [
         nombre for nombre in seleccion
         if nombre in PALETAS
-    ]
+    ][:3]
 
     if not seleccion:
         seleccion = ["Lavanda"]
@@ -66,58 +78,79 @@ def obtener_colores_tema():
     oscuro = st.session_state.get("modo_oscuro", False)
 
     clave = "oscuro" if oscuro else "claro"
+    clave_acento = "acento_oscuro" if oscuro else "acento_claro"
+
+    fondos = [
+        PALETAS[nombre][clave]
+        for nombre in seleccion
+    ]
 
     acentos = [
-        PALETAS[nombre][clave]
-        for nombre in seleccion[:3]
+        PALETAS[nombre][clave_acento]
+        for nombre in seleccion
     ]
 
     principal = acentos[0]
     secundario = acentos[1] if len(acentos) > 1 else principal
     terciario = acentos[2] if len(acentos) > 2 else principal
 
+    fondo_paleta = fondos[0]
+    fondo_secundario = fondos[1] if len(fondos) > 1 else fondo_paleta
+    fondo_terciario = fondos[2] if len(fondos) > 2 else fondo_paleta
+
     if oscuro:
-        fondo_base = "#211F25"
-        texto = "#F7F1F4"
-        texto_secundario = "#D4C9D1"
-        borde = "#514A55"
+        texto = "#F8F3F6"
+        texto_secundario = "#D8CDD5"
+        texto_boton = "#29252B"
 
-        fondo = mezclar_colores(fondo_base, principal, 0.13)
-        superficie = mezclar_colores("#302D35", principal, 0.16)
+        fondo = mezclar_colores("#211F25", fondo_paleta, 0.18)
+        superficie = mezclar_colores("#302C34", fondo_secundario, 0.20)
         superficie_secundaria = mezclar_colores(
-            "#393540", secundario, 0.18
+            "#39343D", fondo_terciario, 0.22
         )
-        tarjeta = mezclar_colores("#35313B", terciario, 0.20)
+        tarjeta = mezclar_colores("#353039", fondo_paleta, 0.24)
 
-        texto_boton = "#211F25"
+        borde = "#5A505B"
 
     else:
-        fondo_base = "#FFFFFF"
-        texto = "#514A50"
-        texto_secundario = "#786D74"
-        borde = "#E4D9DF"
+        texto = "#51464D"
+        texto_secundario = "#766971"
+        texto_boton = "#FFFFFF"
 
-        # El blanco se sustituye por una versión muy clara
-        # de los colores seleccionados.
-        fondo = mezclar_colores("#FFFFFF", principal, 0.20)
-        superficie = mezclar_colores("#FFFFFF", secundario, 0.30)
-        superficie_secundaria = mezclar_colores(
-            "#FFFFFF", terciario, 0.38
+        # Los fondos se tiñen con la paleta seleccionada.
+        fondo = mezclar_colores("#FFFFFF", fondo_paleta, 0.24)
+
+        superficie = mezclar_colores(
+            "#FFFFFF", fondo_secundario, 0.34
         )
-        tarjeta = mezclar_colores("#FFFFFF", principal, 0.25)
 
-        texto_boton = "#514A50"
+        superficie_secundaria = mezclar_colores(
+            "#FFFFFF", fondo_terciario, 0.42
+        )
+
+        tarjeta = mezclar_colores(
+            "#FFFFFF", fondo_paleta, 0.32
+        )
+
+        borde = mezclar_colores(
+            "#D9CFD4", fondo_paleta, 0.35
+        )
 
     return {
         "oscuro": oscuro,
+        "paletas": seleccion,
         "acentos": acentos,
+        "fondos_paleta": fondos,
+
         "principal": principal,
         "secundario": secundario,
         "terciario": terciario,
+
         "fondo": fondo,
         "superficie": superficie,
         "superficie_secundaria": superficie_secundaria,
         "tarjeta": tarjeta,
+
         "texto": texto,
         "texto_secundario": texto_secundario,
         "texto_boton": texto_boton,
@@ -126,7 +159,7 @@ def obtener_colores_tema():
 
 
 def aplicar_tema():
-    """Aplica los colores a toda la aplicación Streamlit."""
+    """Aplica los colores a los elementos de Streamlit."""
 
     c = obtener_colores_tema()
 
@@ -155,12 +188,15 @@ def aplicar_tema():
             --color-borde: {c["borde"]};
         }}
 
-        /* ---------------------------------------
-           FONDO GENERAL
-        --------------------------------------- */
+        /* =====================================
+           FONDO Y TEXTOS GENERALES
+        ===================================== */
 
-        html, body, [data-testid="stAppViewContainer"],
-        .stApp, [data-testid="stMain"] {{
+        html, body,
+        .stApp,
+        [data-testid="stAppViewContainer"],
+        [data-testid="stMain"],
+        [data-testid="stMainBlockContainer"] {{
             background-color: {c["fondo"]} !important;
             color: {c["texto"]} !important;
         }}
@@ -169,43 +205,12 @@ def aplicar_tema():
             background-color: {c["fondo"]} !important;
         }}
 
-        [data-testid="stMainBlockContainer"] {{
-            background-color: transparent !important;
-        }}
-
-        /* ---------------------------------------
-           BARRA LATERAL
-        --------------------------------------- */
-
-        [data-testid="stSidebar"] {{
-            background-color: {c["superficie"]} !important;
-            border-right: 1px solid {c["borde"]} !important;
-        }}
-
-        [data-testid="stSidebar"] > div {{
-            background-color: {c["superficie"]} !important;
-        }}
-
-        [data-testid="stSidebar"] * {{
-            color: {c["texto"]};
-        }}
-
-        [data-testid="stSidebar"] input,
-        [data-testid="stSidebar"] textarea {{
-            color: {c["texto"]} !important;
-            -webkit-text-fill-color: {c["texto"]} !important;
-        }}
-
-        /* ---------------------------------------
-           TEXTOS
-        --------------------------------------- */
-
         h1, h2, h3, h4, h5, h6,
-        p, label, span, li,
+        p, label, li,
         [data-testid="stMarkdownContainer"],
-        [data-testid="stText"],
-        [data-testid="stWidgetLabel"] {{
-            color: {c["texto"]};
+        [data-testid="stWidgetLabel"],
+        [data-testid="stText"] {{
+            color: {c["texto"]} !important;
         }}
 
         [data-testid="stCaptionContainer"],
@@ -213,44 +218,42 @@ def aplicar_tema():
             color: {c["texto_secundario"]} !important;
         }}
 
-        /* ---------------------------------------
-           BOTONES
-        --------------------------------------- */
+        /* =====================================
+           BARRA LATERAL
+        ===================================== */
 
-        div.stButton > button,
-        [data-testid="stDownloadButton"] button {{
-            background-color: {principal} !important;
-            color: {c["texto_boton"]} !important;
-            border: 1px solid {principal} !important;
-            border-radius: 11px !important;
-            font-weight: 600 !important;
+        [data-testid="stSidebar"],
+        [data-testid="stSidebar"] > div,
+        [data-testid="stSidebarContent"] {{
+            background-color: {c["superficie"]} !important;
+            color: {c["texto"]} !important;
         }}
 
-        div.stButton > button:hover,
-        [data-testid="stDownloadButton"] button:hover {{
-            background-color: {secundario} !important;
-            border-color: {secundario} !important;
-            color: {c["texto_boton"]} !important;
+        [data-testid="stSidebar"] * {{
+            color: {c["texto"]};
         }}
 
-        div.stButton > button:focus,
-        [data-testid="stDownloadButton"] button:focus {{
-            box-shadow: 0 0 0 2px {terciario} !important;
-        }}
-
-        /* ---------------------------------------
-           CAMPOS DE TEXTO
-        --------------------------------------- */
-
-        div[data-baseweb="input"] > div,
-        div[data-baseweb="textarea"] > div,
-        div[data-baseweb="select"] > div {{
+        [data-testid="stSidebar"] input {{
             background-color: {c["superficie_secundaria"]} !important;
-            border-color: {c["borde"]} !important;
+            color: {c["texto"]} !important;
+            -webkit-text-fill-color: {c["texto"]} !important;
+        }}
+
+        /* =====================================
+           CAMPOS DE TEXTO Y NÚMEROS
+        ===================================== */
+
+        [data-baseweb="input"] > div,
+        [data-baseweb="textarea"] > div,
+        [data-testid="stNumberInput"] div[data-baseweb="input"] > div,
+        [data-testid="stDateInput"] div[data-baseweb="input"] > div {{
+            background-color: {c["superficie_secundaria"]} !important;
+            border: 1px solid {c["borde"]} !important;
             color: {c["texto"]} !important;
         }}
 
         input, textarea {{
+            background-color: transparent !important;
             color: {c["texto"]} !important;
             -webkit-text-fill-color: {c["texto"]} !important;
             caret-color: {principal} !important;
@@ -260,55 +263,80 @@ def aplicar_tema():
         textarea::placeholder {{
             color: {c["texto_secundario"]} !important;
             -webkit-text-fill-color: {c["texto_secundario"]} !important;
-            opacity: 0.8 !important;
+            opacity: 0.85 !important;
         }}
 
-        /* ---------------------------------------
-           MENÚS DESPLEGABLES
-        --------------------------------------- */
+        /* =====================================
+           SELECTBOX Y MULTISELECT
+        ===================================== */
 
-        div[data-baseweb="popover"],
-        ul[data-testid="stSelectboxVirtualDropdown"],
-        [role="listbox"] {{
+        [data-baseweb="select"] > div {{
+            background-color: {c["superficie_secundaria"]} !important;
+            border: 1px solid {c["borde"]} !important;
+            color: {c["texto"]} !important;
+        }}
+
+        [data-baseweb="select"] *,
+        [data-testid="stSelectbox"] *,
+        [data-testid="stMultiSelect"] * {{
+            color: {c["texto"]} !important;
+        }}
+
+        [data-baseweb="select"] input {{
+            color: {c["texto"]} !important;
+            -webkit-text-fill-color: {c["texto"]} !important;
+        }}
+
+        /* Los menús desplegables se renderizan fuera
+           del contenedor del widget en algunas versiones. */
+
+        [data-baseweb="popover"],
+        [data-baseweb="menu"],
+        [role="listbox"],
+        ul[data-testid="stSelectboxVirtualDropdown"] {{
+            background-color: {c["superficie"]} !important;
+            color: {c["texto"]} !important;
+            border: 1px solid {c["borde"]} !important;
+        }}
+
+        [role="option"],
+        [data-baseweb="menu"] li {{
             background-color: {c["superficie"]} !important;
             color: {c["texto"]} !important;
         }}
 
-        li[role="option"] {{
-            background-color: {c["superficie"]} !important;
-            color: {c["texto"]} !important;
-        }}
-
-        li[role="option"]:hover,
-        li[aria-selected="true"] {{
+        [role="option"]:hover,
+        [role="option"][aria-selected="true"],
+        [data-baseweb="menu"] li:hover {{
             background-color: {c["superficie_secundaria"]} !important;
             color: {c["texto"]} !important;
         }}
 
-        /* ---------------------------------------
-           RADIO BUTTONS Y CHECKBOXES
-        --------------------------------------- */
+        /* =====================================
+           RADIO Y CHECKBOX
+        ===================================== */
 
-        div[role="radiogroup"] label,
-        div[data-testid="stCheckbox"] label {{
+        [data-testid="stAppViewContainer"] div[role="radiogroup"] label,
+        [data-testid="stAppViewContainer"] div[data-testid="stCheckbox"] label {{
             background-color: {c["superficie_secundaria"]} !important;
-            border-color: {c["borde"]} !important;
+            border: 1px solid {c["borde"]} !important;
+            border-radius: 11px !important;
             color: {c["texto"]} !important;
-            border-radius: 10px !important;
         }}
 
-        div[role="radiogroup"] label:hover {{
+        [data-testid="stAppViewContainer"] div[role="radiogroup"] label *,
+        [data-testid="stAppViewContainer"] div[data-testid="stCheckbox"] label * {{
+            color: {c["texto"]} !important;
+        }}
+
+        [data-testid="stAppViewContainer"] div[role="radiogroup"] label:hover {{
             border-color: {principal} !important;
+            background-color: {c["tarjeta"]} !important;
         }}
 
-        div[role="radiogroup"] label p,
-        div[role="radiogroup"] label span {{
-            color: {c["texto"]} !important;
-        }}
-
-        /* ---------------------------------------
-           SELECTORES Y SLIDERS
-        --------------------------------------- */
+        /* =====================================
+           SLIDERS
+        ===================================== */
 
         [data-testid="stSlider"] {{
             color: {principal} !important;
@@ -316,17 +344,44 @@ def aplicar_tema():
 
         [data-testid="stSlider"] [role="slider"] {{
             background-color: {principal} !important;
+            border-color: {principal} !important;
         }}
 
-        [data-testid="stMultiSelect"] span {{
+        [data-testid="stSlider"] [data-testid="stThumbValue"] {{
             color: {c["texto"]} !important;
         }}
 
-        /* ---------------------------------------
-           ALERTAS Y NOTIFICACIONES
-        --------------------------------------- */
+        /* =====================================
+           BOTONES
+        ===================================== */
 
-        [data-testid="stAlert"] {{
+        [data-testid="stAppViewContainer"] div.stButton > button,
+        [data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button {{
+            background-color: {principal} !important;
+            color: {c["texto_boton"]} !important;
+            border: 1px solid {principal} !important;
+            border-radius: 11px !important;
+            font-weight: 600 !important;
+        }}
+
+        [data-testid="stAppViewContainer"] div.stButton > button *,
+        [data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button * {{
+            color: {c["texto_boton"]} !important;
+        }}
+
+        [data-testid="stAppViewContainer"] div.stButton > button:hover,
+        [data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button:hover {{
+            background-color: {secundario} !important;
+            border-color: {secundario} !important;
+        }}
+
+        /* =====================================
+           ALERTAS
+        ===================================== */
+
+        [data-testid="stAlert"],
+        [data-testid="stAlert"] > div,
+        [data-baseweb="notification"] {{
             background-color: {c["superficie_secundaria"]} !important;
             border: 1px solid {c["borde"]} !important;
             border-left: 5px solid {principal} !important;
@@ -334,52 +389,33 @@ def aplicar_tema():
             color: {c["texto"]} !important;
         }}
 
-        [data-testid="stAlert"] p,
-        [data-testid="stAlert"] span,
-        [data-testid="stAlert"] div {{
+        [data-testid="stAlert"] *,
+        [data-baseweb="notification"] * {{
             color: {c["texto"]} !important;
+            fill: {c["texto"]} !important;
         }}
 
-        /* ---------------------------------------
-           MÉTRICAS
-        --------------------------------------- */
+        /* =====================================
+           MÉTRICAS Y TARJETAS
+        ===================================== */
 
-        [data-testid="stMetric"] {{
-            background-color: {c["tarjeta"]} !important;
-            border: 1px solid {c["borde"]} !important;
-            border-radius: 12px !important;
-            padding: 14px !important;
-        }}
-
-        [data-testid="stMetric"] label,
-        [data-testid="stMetric"] div {{
-            color: {c["texto"]} !important;
-        }}
-
-        /* ---------------------------------------
-           EXPANDERS Y CONTENEDORES
-        --------------------------------------- */
-
-        [data-testid="stExpander"] {{
-            background-color: {c["tarjeta"]} !important;
-            border: 1px solid {c["borde"]} !important;
-            border-radius: 12px !important;
-        }}
-
-        [data-testid="stExpander"] summary,
-        [data-testid="stExpander"] summary span {{
-            color: {c["texto"]} !important;
-        }}
-
+        [data-testid="stMetric"],
+        [data-testid="stExpander"],
         [data-testid="stVerticalBlockBorderWrapper"] {{
-            border-color: {c["borde"]} !important;
             background-color: {c["tarjeta"]} !important;
-            border-radius: 12px !important;
+            border: 1px solid {c["borde"]} !important;
+            border-radius: 13px !important;
         }}
 
-        /* ---------------------------------------
-           PESTAÑAS, SEPARADORES Y PROGRESO
-        --------------------------------------- */
+        [data-testid="stMetric"] *,
+        [data-testid="stExpander"] *,
+        [data-testid="stVerticalBlockBorderWrapper"] * {{
+            color: {c["texto"]} !important;
+        }}
+
+        /* =====================================
+           PESTAÑAS Y SEPARADORES
+        ===================================== */
 
         [data-baseweb="tab-list"] {{
             background-color: {c["superficie"]} !important;
@@ -397,32 +433,57 @@ def aplicar_tema():
             background-color: {principal} !important;
         }}
 
-        /* ---------------------------------------
-           ELEMENTOS DE FORMULARIOS
-        --------------------------------------- */
+        /* =====================================
+           CONTROLES NUMÉRICOS
+        ===================================== */
 
         [data-testid="stNumberInput"] button {{
-            background-color: {c["superficie_secundaria"]} !important;
+            background-color: {c["superficie"]} !important;
             color: {c["texto"]} !important;
             border-color: {c["borde"]} !important;
         }}
 
-        [data-testid="stDateInput"] input {{
-            background-color: {c["superficie_secundaria"]} !important;
+        [data-testid="stNumberInput"] button * {{
             color: {c["texto"]} !important;
         }}
 
-        /* ---------------------------------------
-           MULTICOLOR: DETALLES
-        --------------------------------------- */
+        /* =====================================
+           MENÚS Y TOOLTIP
+        ===================================== */
 
-        [data-testid="stSidebar"] [data-testid="stToggle"] div[role="switch"] {{
-            background-color: {secundario} !important;
+        [data-testid="stTooltipContent"] {{
+            background-color: {c["superficie"]} !important;
+            color: {c["texto"]} !important;
+        }}
+
+        /* =====================================
+           ESTILOS DE SELECTORES PERSONALIZADOS
+           Sobrescriben los estilos propios de interfaz.py.
+        ===================================== */
+
+        [data-testid="stAppViewContainer"] div[class*="st-key-linaje_"] [role="radiogroup"] label,
+        [data-testid="stAppViewContainer"] div[class*="st-key-raza_"] [role="radiogroup"] label,
+        [data-testid="stAppViewContainer"] div[class*="st-key-tipo_reptil_"] [role="radiogroup"] label,
+        [data-testid="stAppViewContainer"] div[class*="st-key-mixto_tipo_reptil_"] [role="radiogroup"] label,
+        [data-testid="stAppViewContainer"] div[class*="st-key-categoria_feral_"] [role="radiogroup"] label,
+        [data-testid="stAppViewContainer"] div[class*="st-key-mixto_feral_"] [role="radiogroup"] label {{
+            background-color: {c["superficie_secundaria"]} !important;
+            border: 1px solid {c["borde"]} !important;
+            color: {c["texto"]} !important;
+        }}
+
+        [data-testid="stAppViewContainer"] div[class*="st-key-linaje_"] [role="radiogroup"] label *,
+        [data-testid="stAppViewContainer"] div[class*="st-key-raza_"] [role="radiogroup"] label *,
+        [data-testid="stAppViewContainer"] div[class*="st-key-tipo_reptil_"] [role="radiogroup"] label *,
+        [data-testid="stAppViewContainer"] div[class*="st-key-mixto_tipo_reptil_"] [role="radiogroup"] label *,
+        [data-testid="stAppViewContainer"] div[class*="st-key-categoria_feral_"] [role="radiogroup"] label *,
+        [data-testid="stAppViewContainer"] div[class*="st-key-mixto_feral_"] [role="radiogroup"] label * {{
+            color: {c["texto"]} !important;
         }}
 
         ::selection {{
             background-color: {terciario};
-            color: {c["texto"]};
+            color: #FFFFFF;
         }}
         </style>
         """,
@@ -431,7 +492,7 @@ def aplicar_tema():
 
 
 def mostrar_controles_apariencia():
-    """Muestra los controles de personalización en la barra lateral."""
+    """Controles de apariencia en la barra lateral."""
 
     if "modo_oscuro" not in st.session_state:
         st.session_state["modo_oscuro"] = False
@@ -503,15 +564,15 @@ def mostrar_controles_apariencia():
         seleccion = st.session_state["paletas_aplicadas"]
         columnas = st.columns(max(1, min(3, len(seleccion))))
 
+        clave = (
+            "oscuro"
+            if st.session_state["modo_oscuro"]
+            else "claro"
+        )
+
         for i, nombre in enumerate(seleccion):
             if nombre not in PALETAS:
                 continue
-
-            clave = (
-                "oscuro"
-                if st.session_state["modo_oscuro"]
-                else "claro"
-            )
 
             color = PALETAS[nombre][clave]
 
@@ -532,5 +593,3 @@ def mostrar_controles_apariencia():
                     """,
                     unsafe_allow_html=True
                 )
-
-    aplicar_tema()
