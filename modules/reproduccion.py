@@ -1,4 +1,3 @@
-
 import math
 
 from modules.configuracion import MODIFICADORES_CATEGORIA
@@ -34,13 +33,37 @@ def fertilidad_humana(edad):
     return 0.0
 
 
+def obtener_composicion(progenitor):
+    if isinstance(progenitor, dict):
+        if progenitor.get("categoria") == "Linaje mixto":
+            return progenitor.get(
+                "composicion_linajes",
+                {"Linaje humanoide": 100.0}
+            )
+
+        return {progenitor["categoria"]: 100.0}
+
+    return {progenitor: 100.0}
+
+
+def categoria_principal(progenitor):
+    composicion = obtener_composicion(progenitor)
+    return max(composicion, key=composicion.get)
+
+
 def obtener_oportunidades(categoria, meses, mes_inicio):
+    if isinstance(categoria, dict):
+        categoria = categoria_principal(categoria)
+
     oportunidades = []
 
     for i in range(meses):
         mes_calendario = ((mes_inicio - 1 + i) % 12) + 1
 
-        if categoria == "Linaje humanoide":
+        if categoria in [
+            "Linaje humanoide",
+            "Linaje dracónico"
+        ]:
             oportunidades.append(i + 1)
 
         elif categoria == "Linaje feral":
@@ -58,12 +81,43 @@ def obtener_oportunidades(categoria, meses, mes_inicio):
     return oportunidades
 
 
-def probabilidad_base(categoria, edad):
+def probabilidad_simple(progenitor, edad):
+    categoria = progenitor["categoria"]
+
     if categoria == "Linaje humanoide":
         return fertilidad_humana(edad)
 
     if categoria == "Linaje feral":
-        return 0.40
+        perfil = progenitor.get("categoria_feral")
+
+        probabilidades = {
+            "Canino": 0.70,
+            "Felino": 0.74,
+            "Lagomorfo": 0.72,
+            "Otros mamíferos": 0.60,
+            "Aves": 0.70,
+            "Reptiles": 0.65
+        }
+
+        if perfil == "Canino":
+            raza = progenitor.get("raza")
+
+            return {
+                "Lobo": 0.72,
+                "Kitsune": 0.677,
+                "Perro": 0.70
+            }.get(raza, 0.70)
+
+        if perfil == "Reptiles":
+            subperfil = progenitor.get("subcategoria_reptil")
+
+            return {
+                "Pequeño": 0.65,
+                "Serpentino": 0.60,
+                "Grande": 0.55
+            }.get(subperfil, 0.65)
+
+        return probabilidades.get(perfil, 0.60)
 
     if categoria == "Linaje de ultratumba":
         return 0.06
@@ -71,26 +125,80 @@ def probabilidad_base(categoria, edad):
     if categoria == "Linaje marino":
         return 0.30
 
+    if categoria == "Linaje dracónico":
+        return 0.20
+
     return 0.0
 
 
+def probabilidad_base(progenitor, edad):
+    """
+    Calcula una probabilidad ponderada para linajes mixtos.
+    """
+
+    if progenitor["categoria"] != "Linaje mixto":
+        return probabilidad_simple(progenitor, edad)
+
+    composicion = progenitor["composicion_linajes"]
+
+    total = 0.0
+
+    for linaje, porcentaje in composicion.items():
+        copia = dict(progenitor)
+        copia["categoria"] = linaje
+
+        if linaje == "Linaje feral":
+            copia["categoria_feral"] = progenitor.get(
+                "categoria_feral",
+                "Otros mamíferos"
+            )
+            copia["subcategoria_reptil"] = progenitor.get(
+                "subcategoria_reptil"
+            )
+
+        total += (
+            probabilidad_simple(copia, edad) *
+            porcentaje / 100.0
+        )
+
+    return total
+
+
+def obtener_modificador(progenitor):
+    if progenitor["categoria"] == "Linaje mixto":
+        composicion = progenitor["composicion_linajes"]
+
+        return sum(
+            MODIFICADORES_CATEGORIA.get(linaje, 1.0)
+            * porcentaje / 100.0
+            for linaje, porcentaje in composicion.items()
+        )
+
+    return MODIFICADORES_CATEGORIA.get(
+        progenitor["categoria"],
+        1.0
+    )
+
+
 def calcular_concepcion(
-    categoria_gestante,
-    categoria_otro,
+    progenitor_gestante,
+    progenitor_otro,
     edad_gestante,
     meses_intento,
     mes_inicio,
     efecto,
     rng
 ):
+    categoria_ciclo = categoria_principal(progenitor_gestante)
+
     oportunidades = obtener_oportunidades(
-        categoria_gestante,
+        categoria_ciclo,
         meses_intento,
         mes_inicio
     )
 
-    modificador_a = MODIFICADORES_CATEGORIA[categoria_gestante]
-    modificador_b = MODIFICADORES_CATEGORIA[categoria_otro]
+    modificador_a = obtener_modificador(progenitor_gestante)
+    modificador_b = obtener_modificador(progenitor_otro)
 
     modificador_pareja = math.sqrt(
         modificador_a * modificador_b
@@ -99,7 +207,7 @@ def calcular_concepcion(
     multiplicador_efecto = calcular_efecto(efecto, rng)
 
     probabilidad = probabilidad_base(
-        categoria_gestante,
+        progenitor_gestante,
         edad_gestante
     )
 
