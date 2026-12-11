@@ -1,3 +1,4 @@
+
 import random
 import streamlit as st
 
@@ -19,6 +20,61 @@ from modules.bebes import (
     generar_hermanos,
     es_oviparo
 )
+
+
+# --------------------------------------------------
+# ESTILO DE SELECTORES
+# --------------------------------------------------
+
+def aplicar_estilo_selectores():
+    """Da formato de tarjetas a los selectores de linaje y raza."""
+
+    st.markdown(
+        """
+        <style>
+        div[class*="st-key-linaje_"] [role="radiogroup"],
+        div[class*="st-key-raza_"] [role="radiogroup"],
+        div[class*="st-key-tipo_reptil_"] [role="radiogroup"],
+        div[class*="st-key-mixto_tipo_reptil_"] [role="radiogroup"] {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.5rem 0.65rem;
+        }
+
+        div[class*="st-key-linaje_"] [role="radiogroup"] label,
+        div[class*="st-key-raza_"] [role="radiogroup"] label,
+        div[class*="st-key-tipo_reptil_"] [role="radiogroup"] label,
+        div[class*="st-key-mixto_tipo_reptil_"] [role="radiogroup"] label {
+            display: flex;
+            align-items: center;
+            min-height: 2.65rem;
+            padding: 0.5rem 0.7rem;
+            border: 1px solid rgba(128, 128, 128, 0.22);
+            border-radius: 0.7rem;
+            background: rgba(128, 128, 128, 0.045);
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        div[class*="st-key-linaje_"] [role="radiogroup"] label:hover,
+        div[class*="st-key-raza_"] [role="radiogroup"] label:hover,
+        div[class*="st-key-tipo_reptil_"] [role="radiogroup"] label:hover,
+        div[class*="st-key-mixto_tipo_reptil_"] [role="radiogroup"] label:hover {
+            border-color: var(--primary-color);
+            background: rgba(128, 128, 128, 0.10);
+        }
+
+        @media (max-width: 520px) {
+            div[class*="st-key-linaje_"] [role="radiogroup"],
+            div[class*="st-key-raza_"] [role="radiogroup"],
+            div[class*="st-key-tipo_reptil_"] [role="radiogroup"],
+            div[class*="st-key-mixto_tipo_reptil_"] [role="radiogroup"] {
+                grid-template-columns: 1fr;
+            }
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
 
 
 # --------------------------------------------------
@@ -149,13 +205,14 @@ def seleccionar_raza(
     if not opciones:
         return "Otra"
 
-    raza = st.selectbox(
+    raza = st.radio(
         f"Raza de {linaje}",
         opciones,
         key=(
             f"raza_{letra}_{linaje}_"
             f"{categoria_feral}_{subcategoria_reptil}"
-        )
+        ),
+        label_visibility="visible"
     )
 
     opciones_personalizadas = [
@@ -209,10 +266,11 @@ def crear_progenitor(columna, letra):
             key=f"edad_{letra}"
         )
 
-        categoria = st.selectbox(
+        categoria = st.radio(
             "Linaje",
             CATEGORIAS,
-            key=f"categoria_{letra}"
+            key=f"linaje_{letra}",
+            label_visibility="visible"
         )
 
         categoria_feral = None
@@ -231,10 +289,11 @@ def crear_progenitor(columna, letra):
             st.info(DESCRIPCIONES_FERAL[categoria_feral])
 
             if categoria_feral == "Reptiles":
-                subcategoria_reptil = st.selectbox(
+                subcategoria_reptil = st.radio(
                     "Tipo de reptil",
                     SUBCATEGORIAS_REPTILES,
-                    key=f"subcategoria_reptil_{letra}"
+                    key=f"tipo_reptil_{letra}",
+                    label_visibility="visible"
                 )
 
             raza = seleccionar_raza(
@@ -290,10 +349,11 @@ def crear_progenitor(columna, letra):
                 st.info(DESCRIPCIONES_FERAL[categoria_feral])
 
                 if categoria_feral == "Reptiles":
-                    subcategoria_reptil = st.selectbox(
+                    subcategoria_reptil = st.radio(
                         "Tipo de reptil",
                         SUBCATEGORIAS_REPTILES,
-                        key=f"mixto_reptil_{letra}"
+                        key=f"mixto_tipo_reptil_{letra}",
+                        label_visibility="visible"
                     )
 
             if len(lineajes) == cantidad_lineajes:
@@ -408,6 +468,8 @@ def guardar_registro(registro):
 # --------------------------------------------------
 
 def mostrar_interfaz():
+    aplicar_estilo_selectores()
+
     admin_activo = st.session_state.get(
         "admin_activo",
         False
