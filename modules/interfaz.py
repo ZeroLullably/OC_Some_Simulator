@@ -181,6 +181,7 @@ def seleccionar_categoria_feral(letra, mixta=False):
     return st.radio(
         "Categoría feral",
         CATEGORIAS_FERAL,
+        format_func=lambda x: "Cánido" if x == "Canino" else x,
         key=clave,
         label_visibility="visible"
     )
