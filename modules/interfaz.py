@@ -80,13 +80,70 @@ def configurar_composicion_mixta(letra, lineajes):
 
 
 # --------------------------------------------------
+# SELECTORES FERALES
+# --------------------------------------------------
+
+def seleccionar_categoria_feral(letra, mixta=False):
+    """
+    Muestra las categorías ferales en dos columnas,
+    con opciones visualmente separadas.
+    """
+
+    clave = (
+        f"mixto_feral_{letra}"
+        if mixta else f"categoria_feral_{letra}"
+    )
+
+    st.markdown(
+        """
+        <style>
+        .st-key-categoria_feral_A [role="radiogroup"],
+        .st-key-categoria_feral_B [role="radiogroup"],
+        .st-key-mixto_feral_A [role="radiogroup"],
+        .st-key-mixto_feral_B [role="radiogroup"] {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.4rem 0.8rem;
+        }
+
+        .st-key-categoria_feral_A [role="radiogroup"] label,
+        .st-key-categoria_feral_B [role="radiogroup"] label,
+        .st-key-mixto_feral_A [role="radiogroup"] label,
+        .st-key-mixto_feral_B [role="radiogroup"] label {
+            align-items: center;
+            min-height: 2.6rem;
+            padding: 0.45rem 0.65rem;
+            border: 1px solid rgba(128,128,128,0.22);
+            border-radius: 0.65rem;
+            background: rgba(128,128,128,0.045);
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
+
+    return st.radio(
+        "Categoría feral",
+        CATEGORIAS_FERAL,
+        key=clave,
+        label_visibility="visible"
+    )
+
+
+# --------------------------------------------------
 # SELECCIÓN DE RAZA PERSONALIZADA
 # --------------------------------------------------
 
-def seleccionar_raza(linaje, letra, categoria_feral=None):
+def seleccionar_raza(
+    linaje,
+    letra,
+    categoria_feral=None,
+    subcategoria_reptil=None
+):
     opciones = obtener_razas_de_linaje(
         linaje,
-        categoria_feral
+        categoria_feral,
+        subcategoria_reptil
     )
 
     if not opciones:
@@ -95,7 +152,10 @@ def seleccionar_raza(linaje, letra, categoria_feral=None):
     raza = st.selectbox(
         f"Raza de {linaje}",
         opciones,
-        key=f"raza_{letra}_{linaje}_{categoria_feral}"
+        key=(
+            f"raza_{letra}_{linaje}_"
+            f"{categoria_feral}_{subcategoria_reptil}"
+        )
     )
 
     opciones_personalizadas = [
@@ -106,13 +166,19 @@ def seleccionar_raza(linaje, letra, categoria_feral=None):
         "Otro mamífero",
         "Otra ave",
         "Otro reptil",
+        "Otro reptil pequeño",
+        "Otro reptil serpentino",
+        "Otro reptil grande",
         "Otro dragón"
     ]
 
     if raza in opciones_personalizadas:
         personalizada = st.text_input(
             f"Especifica la raza ({linaje})",
-            key=f"raza_personalizada_{letra}_{linaje}"
+            key=(
+                f"raza_personalizada_{letra}_{linaje}_"
+                f"{categoria_feral}_{subcategoria_reptil}"
+            )
         )
 
         if personalizada.strip():
@@ -160,11 +226,7 @@ def crear_progenitor(columna, letra):
         # ------------------------------------------
 
         if categoria == "Linaje feral":
-            categoria_feral = st.selectbox(
-                "Categoría feral",
-                CATEGORIAS_FERAL,
-                key=f"categoria_feral_{letra}"
-            )
+            categoria_feral = seleccionar_categoria_feral(letra)
 
             st.info(DESCRIPCIONES_FERAL[categoria_feral])
 
@@ -178,7 +240,8 @@ def crear_progenitor(columna, letra):
             raza = seleccionar_raza(
                 "Linaje feral",
                 letra,
-                categoria_feral
+                categoria_feral,
+                subcategoria_reptil
             )
 
             razas_por_linaje = {
@@ -219,10 +282,9 @@ def crear_progenitor(columna, letra):
             if "Linaje feral" in lineajes:
                 st.markdown("**Características del componente feral**")
 
-                categoria_feral = st.selectbox(
-                    "Categoría feral",
-                    CATEGORIAS_FERAL,
-                    key=f"mixto_feral_{letra}"
+                categoria_feral = seleccionar_categoria_feral(
+                    letra,
+                    mixta=True
                 )
 
                 st.info(DESCRIPCIONES_FERAL[categoria_feral])
@@ -249,7 +311,8 @@ def crear_progenitor(columna, letra):
                         raza_linaje = seleccionar_raza(
                             linaje,
                             letra,
-                            categoria_feral
+                            categoria_feral,
+                            subcategoria_reptil
                         )
                     else:
                         raza_linaje = seleccionar_raza(
@@ -419,7 +482,7 @@ def mostrar_interfaz():
             "Los de ultratumba tienen ciclos trimestrales. "
             "Los marinos tienen una temporada anual en junio. "
             "En los linajes mixtos se utiliza el ciclo del linaje "
-            "con mayor porcentaje."
+            "con mayor porcentaje; si hay empate, se elige al azar."
         )
 
     st.divider()
@@ -561,7 +624,6 @@ def mostrar_interfaz():
         use_container_width=True,
         key="ejecutar_simulacion"
     ):
-        # Validar progenitores.
         for progenitor in [progenitor_a, progenitor_b]:
             valido, mensaje = validar_progenitor(progenitor)
 
