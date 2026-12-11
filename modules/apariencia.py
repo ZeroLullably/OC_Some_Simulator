@@ -2,183 +2,110 @@
 import streamlit as st
 
 
-PALETAS = {
-    "Amarillo": {
-        "claro": "#FAEDCB",
-        "oscuro": "#8C7444",
-        "acento_claro": "#92743A",
-        "acento_oscuro": "#E8CB83"
+# ==================================================
+# PALETA DURAZNO
+# ==================================================
+
+PALETA_DURAZNO = {
+    "claro": {
+        "fondo": "#FFF8F3",
+        "superficie": "#FCEDE3",
+        "superficie_secundaria": "#F8E1D2",
+        "superficie_selector": "#F7E5DA",
+        "tarjeta": "#FFF1E8",
+        "cabecera_bebe": "#F2D2BE",
+        "principal": "#A96845",
+        "secundario": "#C88763",
+        "terciario": "#E8B28F",
+        "texto": "#49352C",
+        "texto_secundario": "#765C50",
+        "texto_boton": "#FFFFFF",
+        "borde": "#E7CDBD",
     },
-    "Menta": {
-        "claro": "#C9E4DE",
-        "oscuro": "#5C9187",
-        "acento_claro": "#477F73",
-        "acento_oscuro": "#9AD8CB"
-    },
-    "Azul": {
-        "claro": "#C6DEF1",
-        "oscuro": "#5D82A5",
-        "acento_claro": "#527A9D",
-        "acento_oscuro": "#A4CBEA"
-    },
-    "Lavanda": {
-        "claro": "#DBCDF0",
-        "oscuro": "#806A9F",
-        "acento_claro": "#80649F",
-        "acento_oscuro": "#C5ADE8"
-    },
-    "Rosa": {
-        "claro": "#F2C6DE",
-        "oscuro": "#A56A8A",
-        "acento_claro": "#A45D82",
-        "acento_oscuro": "#E9A9CC"
-    },
-    "Durazno": {
-        "claro": "#F7D9C4",
-        "oscuro": "#A9785B",
-        "acento_claro": "#A66D4D",
-        "acento_oscuro": "#E8B28F"
+
+    "oscuro": {
+        "fondo": "#241D1A",
+        "superficie": "#322721",
+        "superficie_secundaria": "#403027",
+        "superficie_selector": "#49352C",
+        "tarjeta": "#382B24",
+        "cabecera_bebe": "#50382C",
+        "principal": "#E8B28F",
+        "secundario": "#D69A78",
+        "terciario": "#A96845",
+        "texto": "#FFF4ED",
+        "texto_secundario": "#E4CFC2",
+        "texto_boton": "#39251C",
+        "borde": "#705343",
     }
 }
 
 
-def mezclar_colores(color_a, color_b, proporcion):
-    color_a = color_a.lstrip("#")
-    color_b = color_b.lstrip("#")
-
-    a = [int(color_a[i:i + 2], 16) for i in (0, 2, 4)]
-    b = [int(color_b[i:i + 2], 16) for i in (0, 2, 4)]
-
-    resultado = [
-        round(a[i] * (1 - proporcion) + b[i] * proporcion)
-        for i in range(3)
-    ]
-
-    return "#" + "".join(f"{v:02X}" for v in resultado)
-
+# ==================================================
+# OBTENER COLORES
+# ==================================================
 
 def obtener_colores_tema():
-    seleccion = st.session_state.get(
-        "paletas_aplicadas",
-        ["Lavanda"]
+
+    oscuro = st.session_state.get(
+        "modo_oscuro",
+        False
     )
 
-    seleccion = [
-        nombre for nombre in seleccion
-        if nombre in PALETAS
-    ][:3]
-
-    if not seleccion:
-        seleccion = ["Lavanda"]
-
-    oscuro = st.session_state.get("modo_oscuro", False)
-
     clave = "oscuro" if oscuro else "claro"
-    clave_acento = "acento_oscuro" if oscuro else "acento_claro"
 
-    fondos = [PALETAS[n][clave] for n in seleccion]
-    acentos = [PALETAS[n][clave_acento] for n in seleccion]
+    colores = dict(PALETA_DURAZNO[clave])
 
-    principal = acentos[0]
-    secundario = acentos[1] if len(acentos) > 1 else principal
-    terciario = acentos[2] if len(acentos) > 2 else principal
+    colores["oscuro"] = oscuro
+    colores["paletas"] = ["Durazno"]
 
-    fondo_paleta = fondos[0]
-    fondo_secundario = fondos[1] if len(fondos) > 1 else fondo_paleta
-    fondo_terciario = fondos[2] if len(fondos) > 2 else fondo_paleta
+    return colores
 
-    if oscuro:
-        texto = "#F8F3F6"
-        texto_secundario = "#D8CDD5"
-        texto_boton = "#FFFFFF"
 
-        fondo = mezclar_colores("#211F25", fondo_paleta, 0.18)
-        superficie = mezclar_colores("#302C34", fondo_secundario, 0.24)
-        superficie_secundaria = mezclar_colores("#39343D", fondo_terciario, 0.28)
-        tarjeta = mezclar_colores("#353039", fondo_paleta, 0.24)
-
-        # Superficies de controles y encabezados.
-        superficie_selector = mezclar_colores(
-            "#39343D", fondo_paleta, 0.42
-        )
-        cabecera_bebe = mezclar_colores(
-            tarjeta, principal, 0.25
-        )
-
-        borde = mezclar_colores("#6A606B", principal, 0.25)
-
-    else:
-        texto = "#51464D"
-        texto_secundario = "#766971"
-        texto_boton = "#FFFFFF"
-
-        fondo = mezclar_colores("#FFFFFF", fondo_paleta, 0.42)
-        superficie = mezclar_colores("#FFFFFF", fondo_secundario, 0.55)
-        superficie_secundaria = mezclar_colores("#FFFFFF", fondo_terciario, 0.62)
-        tarjeta = mezclar_colores("#FFFFFF", fondo_paleta, 0.48)
-
-        # Los controles tendrán un tinte visible de la paleta elegida.
-        superficie_selector = mezclar_colores(
-            "#FFFFFF", fondo_paleta, 0.68
-        )
-        cabecera_bebe = mezclar_colores(
-            tarjeta, principal, 0.13
-        )
-
-        borde = mezclar_colores("#D9CFD4", fondo_paleta, 0.45)
-
-    return {
-        "oscuro": oscuro,
-        "paletas": seleccion,
-        "acentos": acentos,
-        "fondos_paleta": fondos,
-        "principal": principal,
-        "secundario": secundario,
-        "terciario": terciario,
-        "fondo": fondo,
-        "superficie": superficie,
-        "superficie_secundaria": superficie_secundaria,
-        "superficie_selector": superficie_selector,
-        "cabecera_bebe": cabecera_bebe,
-        "tarjeta": tarjeta,
-        "texto": texto,
-        "texto_secundario": texto_secundario,
-        "texto_boton": texto_boton,
-        "borde": borde
-    }
-
+# ==================================================
+# APLICAR TEMA
+# ==================================================
 
 def aplicar_tema():
-    c = obtener_colores_tema()
 
-    principal = c["principal"]
-    secundario = c["secundario"]
-    terciario = c["terciario"]
+    c = obtener_colores_tema()
 
     st.markdown(
         f"""
         <style>
+
+        /* ==========================================
+           VARIABLES GENERALES
+        ========================================== */
+
         :root {{
-            --primary-color: {principal};
+            --primary-color: {c["principal"]};
             --background-color: {c["fondo"]};
             --secondary-background-color: {c["superficie"]};
             --text-color: {c["texto"]};
 
-            --color-principal: {principal};
-            --color-secundario: {secundario};
-            --color-terciario: {terciario};
+            --color-principal: {c["principal"]};
+            --color-secundario: {c["secundario"]};
+            --color-terciario: {c["terciario"]};
+
             --color-fondo: {c["fondo"]};
             --color-superficie: {c["superficie"]};
             --color-superficie-2: {c["superficie_secundaria"]};
             --color-selector: {c["superficie_selector"]};
-            --color-cabecera-bebe: {c["cabecera_bebe"]};
+
             --color-tarjeta: {c["tarjeta"]};
+            --color-cabecera-bebe: {c["cabecera_bebe"]};
+
             --color-texto: {c["texto"]};
             --color-texto-secundario: {c["texto_secundario"]};
+
             --color-borde: {c["borde"]};
         }}
 
-        /* FONDOS GENERALES */
+
+        /* ==========================================
+           FONDO GENERAL
+        ========================================== */
 
         html,
         body,
@@ -186,15 +113,22 @@ def aplicar_tema():
         [data-testid="stAppViewContainer"],
         [data-testid="stMain"],
         [data-testid="stMainBlockContainer"] {{
-            background: {c["fondo"]} !important;
+            background-color: {c["fondo"]} !important;
             color: {c["texto"]} !important;
         }}
 
         [data-testid="stHeader"] {{
-            background: {c["fondo"]} !important;
+            background-color: {c["fondo"]} !important;
         }}
 
-        /* TEXTOS */
+        [data-testid="stMainBlockContainer"] {{
+            color: {c["texto"]} !important;
+        }}
+
+
+        /* ==========================================
+           TEXTOS
+        ========================================== */
 
         h1, h2, h3, h4, h5, h6,
         p, li, label,
@@ -202,8 +136,7 @@ def aplicar_tema():
         [data-testid="stWidgetLabel"],
         [data-testid="stText"],
         [data-testid="stMetricLabel"],
-        [data-testid="stMetricValue"],
-        [data-testid="stMetricDelta"] {{
+        [data-testid="stMetricValue"] {{
             color: {c["texto"]} !important;
         }}
 
@@ -213,12 +146,15 @@ def aplicar_tema():
             color: {c["texto_secundario"]} !important;
         }}
 
-        /* BARRA LATERAL */
+
+        /* ==========================================
+           BARRA LATERAL
+        ========================================== */
 
         [data-testid="stSidebar"],
         [data-testid="stSidebar"] > div,
         [data-testid="stSidebarContent"] {{
-            background: {c["superficie"]} !important;
+            background-color: {c["superficie"]} !important;
             color: {c["texto"]} !important;
         }}
 
@@ -231,7 +167,10 @@ def aplicar_tema():
             color: {c["texto"]} !important;
         }}
 
-        /* CAMPOS DE TEXTO */
+
+        /* ==========================================
+           CAMPOS DE TEXTO Y CONTRASEÑA
+        ========================================== */
 
         [data-testid="stTextInput"] input,
         [data-testid="stNumberInput"] input,
@@ -239,17 +178,18 @@ def aplicar_tema():
         [data-testid="stDateInput"] input,
         [data-baseweb="input"] input,
         [data-baseweb="textarea"] textarea {{
-            background: {c["superficie_selector"]} !important;
+            background-color: {c["superficie_selector"]} !important;
             color: {c["texto"]} !important;
             -webkit-text-fill-color: {c["texto"]} !important;
-            caret-color: {principal} !important;
+            caret-color: {c["principal"]} !important;
             border-color: {c["borde"]} !important;
+            opacity: 1 !important;
         }}
 
         [data-baseweb="input"] > div,
         [data-baseweb="textarea"] > div,
         [data-testid="stNumberInput"] [data-baseweb="input"] > div {{
-            background: {c["superficie_selector"]} !important;
+            background-color: {c["superficie_selector"]} !important;
             border: 1px solid {c["borde"]} !important;
             box-shadow: none !important;
         }}
@@ -261,10 +201,24 @@ def aplicar_tema():
             opacity: 1 !important;
         }}
 
-        /* SELECTORES Y DESPLEGABLES */
+        [data-testid="stTextInput"] button {{
+            background-color: {c["superficie_secundaria"]} !important;
+            color: {c["texto"]} !important;
+            border-color: {c["borde"]} !important;
+        }}
+
+        [data-testid="stTextInput"] button svg {{
+            color: {c["texto"]} !important;
+            fill: {c["texto"]} !important;
+        }}
+
+
+        /* ==========================================
+           SELECTORES Y MENÚS DESPLEGABLES
+        ========================================== */
 
         [data-baseweb="select"] > div {{
-            background: {c["superficie_selector"]} !important;
+            background-color: {c["superficie_selector"]} !important;
             border: 1px solid {c["borde"]} !important;
             color: {c["texto"]} !important;
             box-shadow: none !important;
@@ -279,29 +233,37 @@ def aplicar_tema():
         [data-baseweb="popover"],
         [data-baseweb="menu"],
         [role="listbox"] {{
-            background: {c["superficie"]} !important;
+            background-color: {c["superficie"]} !important;
             color: {c["texto"]} !important;
             border: 1px solid {c["borde"]} !important;
         }}
 
         [role="option"],
         [data-baseweb="menu"] li {{
-            background: {c["superficie"]} !important;
+            background-color: {c["superficie"]} !important;
             color: {c["texto"]} !important;
         }}
 
         [role="option"]:hover,
         [role="option"][aria-selected="true"],
         [data-baseweb="menu"] li:hover {{
-            background: {c["superficie_selector"]} !important;
+            background-color: {c["cabecera_bebe"]} !important;
             color: {c["texto"]} !important;
         }}
 
-        /* RADIOS Y CHECKBOXES */
+        [data-baseweb="tag"] {{
+            background-color: {c["cabecera_bebe"]} !important;
+            color: {c["texto"]} !important;
+        }}
+
+
+        /* ==========================================
+           RADIOS Y CHECKBOXES
+        ========================================== */
 
         input[type="radio"],
         input[type="checkbox"] {{
-            accent-color: {principal} !important;
+            accent-color: {c["principal"]} !important;
         }}
 
         [data-testid="stRadio"] label,
@@ -316,23 +278,36 @@ def aplicar_tema():
 
         [data-testid="stRadio"] [role="radiogroup"] label,
         [data-testid="stCheckbox"] label {{
-            background: {c["superficie_selector"]} !important;
+            background-color: {c["superficie_selector"]} !important;
             border: 1px solid {c["borde"]} !important;
             border-radius: 11px !important;
         }}
 
         [data-testid="stRadio"] [role="radiogroup"] label:hover,
         [data-testid="stCheckbox"] label:hover {{
-            background: {c["tarjeta"]} !important;
-            border-color: {principal} !important;
+            background-color: {c["cabecera_bebe"]} !important;
+            border-color: {c["principal"]} !important;
         }}
 
-        [data-testid="stRadio"] [role="radiogroup"] label p,
-        [data-testid="stRadio"] [role="radiogroup"] label span {{
-            color: {c["texto"]} !important;
+        [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) {{
+            background-color: {c["cabecera_bebe"]} !important;
+            border-color: {c["principal"]} !important;
         }}
 
-        /* TARJETAS DE SELECCIÓN DE LINAJE Y RAZA */
+        [data-baseweb="radio"] > div:first-child {{
+            border-color: {c["principal"]} !important;
+        }}
+
+        [data-baseweb="radio"] input:checked + div,
+        [data-baseweb="radio"] input:checked ~ div {{
+            border-color: {c["principal"]} !important;
+            background-color: {c["principal"]} !important;
+        }}
+
+
+        /* ==========================================
+           TARJETAS DE SELECCIÓN DE LINAJE Y RAZA
+        ========================================== */
 
         div[class*="st-key-linaje_"] [role="radiogroup"] label,
         div[class*="st-key-raza_"] [role="radiogroup"] label,
@@ -340,7 +315,7 @@ def aplicar_tema():
         div[class*="st-key-mixto_tipo_reptil_"] [role="radiogroup"] label,
         div[class*="st-key-categoria_feral_"] [role="radiogroup"] label,
         div[class*="st-key-mixto_feral_"] [role="radiogroup"] label {{
-            background: {c["superficie_selector"]} !important;
+            background-color: {c["superficie_selector"]} !important;
             border: 1px solid {c["borde"]} !important;
             color: {c["texto"]} !important;
             border-radius: 11px !important;
@@ -355,49 +330,44 @@ def aplicar_tema():
             color: {c["texto"]} !important;
         }}
 
-        div[class*="st-key-linaje_"] [role="radiogroup"] label:hover,
-        div[class*="st-key-raza_"] [role="radiogroup"] label:hover,
-        div[class*="st-key-tipo_reptil_"] [role="radiogroup"] label:hover,
-        div[class*="st-key-mixto_tipo_reptil_"] [role="radiogroup"] label:hover,
-        div[class*="st-key-categoria_feral_"] [role="radiogroup"] label:hover,
-        div[class*="st-key-mixto_feral_"] [role="radiogroup"] label:hover {{
-            background: {c["tarjeta"]} !important;
-            border-color: {principal} !important;
+        div[class*="st-key-linaje_"] [role="radiogroup"] label:has(input:checked),
+        div[class*="st-key-raza_"] [role="radiogroup"] label:has(input:checked),
+        div[class*="st-key-tipo_reptil_"] [role="radiogroup"] label:has(input:checked),
+        div[class*="st-key-mixto_tipo_reptil_"] [role="radiogroup"] label:has(input:checked),
+        div[class*="st-key-categoria_feral_"] [role="radiogroup"] label:has(input:checked),
+        div[class*="st-key-mixto_feral_"] [role="radiogroup"] label:has(input:checked) {{
+            background-color: {c["cabecera_bebe"]} !important;
+            border-color: {c["principal"]} !important;
         }}
 
-        /* COLOR DEL INDICADOR DE RADIO */
 
-        [data-baseweb="radio"] > div:first-child {{
-            border-color: {principal} !important;
-        }}
-
-        [data-baseweb="radio"] input:checked + div,
-        [data-baseweb="radio"] input:checked ~ div {{
-            border-color: {principal} !important;
-        }}
-
-        /* SLIDERS */
+        /* ==========================================
+           SLIDERS
+        ========================================== */
 
         [data-testid="stSlider"] {{
-            color: {principal} !important;
+            color: {c["principal"]} !important;
         }}
 
         [data-testid="stSlider"] [role="slider"] {{
-            background: {principal} !important;
-            border-color: {principal} !important;
+            background-color: {c["principal"]} !important;
+            border-color: {c["principal"]} !important;
         }}
 
         [data-testid="stSlider"] [data-testid="stThumbValue"] {{
             color: {c["texto"]} !important;
         }}
 
-        /* BOTONES */
+
+        /* ==========================================
+           BOTONES
+        ========================================== */
 
         [data-testid="stAppViewContainer"] div.stButton > button,
         [data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button {{
-            background: {principal} !important;
+            background-color: {c["principal"]} !important;
             color: {c["texto_boton"]} !important;
-            border: 1px solid {principal} !important;
+            border: 1px solid {c["principal"]} !important;
             border-radius: 11px !important;
             font-weight: 600 !important;
             box-shadow: none !important;
@@ -410,14 +380,12 @@ def aplicar_tema():
 
         [data-testid="stAppViewContainer"] div.stButton > button:hover,
         [data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button:hover {{
-            background: {secundario} !important;
-            border-color: {secundario} !important;
+            background-color: {c["secundario"]} !important;
+            border-color: {c["secundario"]} !important;
         }}
 
-        /* BOTONES DE LOS CAMPOS NUMÉRICOS */
-
         [data-testid="stNumberInput"] button {{
-            background: {c["superficie_selector"]} !important;
+            background-color: {c["superficie_secundaria"]} !important;
             color: {c["texto"]} !important;
             border-color: {c["borde"]} !important;
         }}
@@ -426,10 +394,13 @@ def aplicar_tema():
             color: {c["texto"]} !important;
         }}
 
-        /* AVISOS NATIVOS */
+
+        /* ==========================================
+           AVISOS NATIVOS
+        ========================================== */
 
         [data-testid="stAlert"] {{
-            background: {c["superficie_selector"]} !important;
+            background-color: {c["superficie"]} !important;
             border: 1px solid {c["borde"]} !important;
             border-radius: 12px !important;
             color: {c["texto"]} !important;
@@ -448,35 +419,41 @@ def aplicar_tema():
             fill: {c["texto"]} !important;
         }}
 
-        /* MÉTRICAS Y TARJETAS */
 
-        [data-testid="stMetric"],
-        [data-testid="stVerticalBlockBorderWrapper"] {{
-            background: {c["tarjeta"]} !important;
+        /* ==========================================
+           MÉTRICAS
+        ========================================== */
+
+        [data-testid="stMetric"] {{
+            background-color: {c["tarjeta"]} !important;
             border: 1px solid {c["borde"]} !important;
             border-radius: 13px !important;
+            padding: 12px !important;
         }}
 
         [data-testid="stMetric"] * {{
             color: {c["texto"]} !important;
         }}
 
-        /* EXPANSORES: TARJETAS DE CADA BEBÉ */
+
+        /* ==========================================
+           TARJETAS DE BEBÉS / EXPANSORES
+        ========================================== */
 
         [data-testid="stExpander"] {{
-            background: {c["tarjeta"]} !important;
+            background-color: {c["tarjeta"]} !important;
             border: 1px solid {c["borde"]} !important;
             border-radius: 13px !important;
             overflow: hidden !important;
         }}
 
         [data-testid="stExpander"] details {{
-            background: {c["tarjeta"]} !important;
+            background-color: {c["tarjeta"]} !important;
             border: none !important;
         }}
 
         [data-testid="stExpander"] summary {{
-            background: {c["cabecera_bebe"]} !important;
+            background-color: {c["cabecera_bebe"]} !important;
             color: {c["texto"]} !important;
             border-bottom: 1px solid {c["borde"]} !important;
         }}
@@ -486,7 +463,7 @@ def aplicar_tema():
         }}
 
         [data-testid="stExpander"] details > div {{
-            background: {c["tarjeta"]} !important;
+            background-color: {c["tarjeta"]} !important;
             color: {c["texto"]} !important;
         }}
 
@@ -494,48 +471,54 @@ def aplicar_tema():
             color: {c["texto"]} !important;
         }}
 
-        /* PESTAÑAS Y SEPARADORES */
+
+        /* ==========================================
+           SEPARADORES Y PESTAÑAS
+        ========================================== */
+
+        hr {{
+            border-color: {c["borde"]} !important;
+        }}
 
         [data-baseweb="tab-list"] {{
-            background: {c["superficie"]} !important;
+            background-color: {c["superficie"]} !important;
         }}
 
         [data-baseweb="tab"] {{
             color: {c["texto"]} !important;
         }}
 
-        hr {{
-            border-color: {c["borde"]} !important;
-        }}
 
-        /* TOOLTIP */
-
-        [data-testid="stTooltipContent"] {{
-            background: {c["superficie"]} !important;
-            color: {c["texto"]} !important;
-        }}
+        /* ==========================================
+           SELECCIÓN DE TEXTO
+        ========================================== */
 
         ::selection {{
-            background: {terciario};
+            background-color: {c["secundario"]};
             color: #FFFFFF;
         }}
+
         </style>
         """,
         unsafe_allow_html=True
     )
 
 
+# ==================================================
+# CONTROLES DE APARIENCIA
+# ==================================================
+
 def mostrar_controles_apariencia():
+
     if "modo_oscuro" not in st.session_state:
         st.session_state["modo_oscuro"] = False
 
-    if "modo_paleta" not in st.session_state:
-        st.session_state["modo_paleta"] = "Una paleta"
-
-    if "paletas_aplicadas" not in st.session_state:
-        st.session_state["paletas_aplicadas"] = ["Lavanda"]
+    # Por ahora, la aplicación trabaja exclusivamente
+    # con la paleta Durazno.
+    st.session_state["paletas_aplicadas"] = ["Durazno"]
 
     with st.sidebar:
+
         st.divider()
         st.subheader("Apariencia")
 
@@ -544,85 +527,42 @@ def mostrar_controles_apariencia():
             key="modo_oscuro"
         )
 
-        st.radio(
-            "Personalizar colores",
-            ["Una paleta", "Combinar"],
-            key="modo_paleta"
+        colores = obtener_colores_tema()
+
+        st.markdown(
+            f"""
+            <div style="
+                margin-top: 15px;
+                margin-bottom: 8px;
+                color: {colores["texto"]};
+                font-weight: 600;
+            ">
+                Paleta activa
+            </div>
+
+            <div style="
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 10px;
+                border: 1px solid {colores["borde"]};
+                border-radius: 10px;
+                background: {colores["superficie_selector"]};
+            ">
+                <div style="
+                    width: 30px;
+                    height: 30px;
+                    border-radius: 8px;
+                    background: {colores["principal"]};
+                "></div>
+
+                <div style="
+                    color: {colores["texto"]};
+                    font-weight: 600;
+                ">
+                    Durazno
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
         )
-
-        if st.session_state["modo_paleta"] == "Una paleta":
-            actual = st.session_state["paletas_aplicadas"][0]
-
-            if actual not in PALETAS:
-                actual = "Lavanda"
-
-            color = st.selectbox(
-                "Elige tu color",
-                list(PALETAS.keys()),
-                index=list(PALETAS.keys()).index(actual),
-                key="paleta_unica"
-            )
-
-            st.session_state["paletas_aplicadas"] = [color]
-
-        else:
-            actuales = st.session_state["paletas_aplicadas"]
-
-            combinacion = st.multiselect(
-                "Elige hasta tres colores",
-                list(PALETAS.keys()),
-                default=[
-                    color for color in actuales
-                    if color in PALETAS
-                ],
-                max_selections=3,
-                key="paletas_combinadas"
-            )
-
-            if st.button(
-                "Aplicar combinación",
-                use_container_width=True,
-                key="aplicar_combinacion"
-            ):
-                if not combinacion:
-                    st.warning("Selecciona al menos un color.")
-                else:
-                    st.session_state["paletas_aplicadas"] = combinacion[:3]
-
-        st.caption("Vista previa de tu paleta")
-
-        seleccion = st.session_state["paletas_aplicadas"]
-        columnas = st.columns(max(1, min(3, len(seleccion))))
-
-        clave = (
-            "oscuro"
-            if st.session_state["modo_oscuro"]
-            else "claro"
-        )
-
-        colores_actuales = obtener_colores_tema()
-
-        for i, nombre in enumerate(seleccion):
-            if nombre not in PALETAS:
-                continue
-
-            color = PALETAS[nombre][clave]
-
-            with columnas[i]:
-                st.markdown(
-                    f"""
-                    <div style="
-                        height: 35px;
-                        border-radius: 8px;
-                        background: {color};
-                        border: 1px solid {colores_actuales['borde']};
-                    "></div>
-                    <div style="
-                        font-size: 11px;
-                        text-align: center;
-                        margin-top: 4px;
-                        color: {colores_actuales['texto']};
-                    ">{nombre}</div>
-                    """,
-                    unsafe_allow_html=True
-                )
