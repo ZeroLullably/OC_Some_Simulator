@@ -74,9 +74,9 @@ def aplicar_tema():
         f"""
         <style>
 
-        /* ==========================================
-           VARIABLES GENERALES
-        ========================================== */
+        /* ==================================================
+           VARIABLES DE COLOR
+        ================================================== */
 
         :root {{
             --primary-color: {c["principal"]};
@@ -103,9 +103,9 @@ def aplicar_tema():
         }}
 
 
-        /* ==========================================
+        /* ==================================================
            FONDO GENERAL
-        ========================================== */
+        ================================================== */
 
         html,
         body,
@@ -121,14 +121,17 @@ def aplicar_tema():
             background-color: {c["fondo"]} !important;
         }}
 
-        [data-testid="stMainBlockContainer"] {{
+        [data-testid="stSidebar"],
+        [data-testid="stSidebar"] > div,
+        [data-testid="stSidebarContent"] {{
+            background-color: {c["superficie"]} !important;
             color: {c["texto"]} !important;
         }}
 
 
-        /* ==========================================
+        /* ==================================================
            TEXTOS
-        ========================================== */
+        ================================================== */
 
         h1, h2, h3, h4, h5, h6,
         p, li, label,
@@ -146,18 +149,6 @@ def aplicar_tema():
             color: {c["texto_secundario"]} !important;
         }}
 
-
-        /* ==========================================
-           BARRA LATERAL
-        ========================================== */
-
-        [data-testid="stSidebar"],
-        [data-testid="stSidebar"] > div,
-        [data-testid="stSidebarContent"] {{
-            background-color: {c["superficie"]} !important;
-            color: {c["texto"]} !important;
-        }}
-
         [data-testid="stSidebar"] h1,
         [data-testid="stSidebar"] h2,
         [data-testid="stSidebar"] h3,
@@ -168,9 +159,28 @@ def aplicar_tema():
         }}
 
 
-        /* ==========================================
-           CAMPOS DE TEXTO Y CONTRASEÑA
-        ========================================== */
+        /* ==================================================
+           CAMPOS DE TEXTO
+        ================================================== */
+
+        [data-testid="stTextInput"] [data-baseweb="input"],
+        [data-testid="stNumberInput"] [data-baseweb="input"],
+        [data-testid="stTextArea"] [data-baseweb="textarea"],
+        [data-testid="stDateInput"] [data-baseweb="input"] {{
+            background-color: {c["superficie_selector"]} !important;
+            border: 1px solid {c["borde"]} !important;
+            border-radius: 9px !important;
+            box-shadow: none !important;
+        }}
+
+        [data-testid="stTextInput"] [data-baseweb="input"] > div,
+        [data-testid="stNumberInput"] [data-baseweb="input"] > div,
+        [data-testid="stTextArea"] [data-baseweb="textarea"] > div,
+        [data-testid="stDateInput"] [data-baseweb="input"] > div {{
+            background-color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }}
 
         [data-testid="stTextInput"] input,
         [data-testid="stNumberInput"] input,
@@ -178,20 +188,13 @@ def aplicar_tema():
         [data-testid="stDateInput"] input,
         [data-baseweb="input"] input,
         [data-baseweb="textarea"] textarea {{
-            background-color: {c["superficie_selector"]} !important;
+            background-color: transparent !important;
             color: {c["texto"]} !important;
             -webkit-text-fill-color: {c["texto"]} !important;
             caret-color: {c["principal"]} !important;
-            border-color: {c["borde"]} !important;
-            opacity: 1 !important;
-        }}
-
-        [data-baseweb="input"] > div,
-        [data-baseweb="textarea"] > div,
-        [data-testid="stNumberInput"] [data-baseweb="input"] > div {{
-            background-color: {c["superficie_selector"]} !important;
-            border: 1px solid {c["borde"]} !important;
+            border: none !important;
             box-shadow: none !important;
+            opacity: 1 !important;
         }}
 
         input::placeholder,
@@ -201,10 +204,24 @@ def aplicar_tema():
             opacity: 1 !important;
         }}
 
+        [data-testid="stTextInput"] [data-baseweb="input"]:focus-within,
+        [data-testid="stNumberInput"] [data-baseweb="input"]:focus-within,
+        [data-testid="stTextArea"] [data-baseweb="textarea"]:focus-within,
+        [data-testid="stDateInput"] [data-baseweb="input"]:focus-within {{
+            border-color: {c["principal"]} !important;
+            box-shadow: 0 0 0 1px {c["principal"]} !important;
+        }}
+
+
+        /* ==================================================
+           BOTÓN DE MOSTRAR CONTRASEÑA
+        ================================================== */
+
         [data-testid="stTextInput"] button {{
             background-color: {c["superficie_secundaria"]} !important;
             color: {c["texto"]} !important;
-            border-color: {c["borde"]} !important;
+            border: none !important;
+            box-shadow: none !important;
         }}
 
         [data-testid="stTextInput"] button svg {{
@@ -213,20 +230,30 @@ def aplicar_tema():
         }}
 
 
-        /* ==========================================
-           SELECTORES Y MENÚS DESPLEGABLES
-        ========================================== */
+        /* ==================================================
+           SELECTORES DESPLEGABLES
+        ================================================== */
 
         [data-baseweb="select"] > div {{
             background-color: {c["superficie_selector"]} !important;
             border: 1px solid {c["borde"]} !important;
-            color: {c["texto"]} !important;
+            border-radius: 9px !important;
             box-shadow: none !important;
         }}
 
-        [data-baseweb="select"] *,
-        [data-testid="stSelectbox"] *,
-        [data-testid="stMultiSelect"] * {{
+        [data-baseweb="select"] input {{
+            color: {c["texto"]} !important;
+            -webkit-text-fill-color: {c["texto"]} !important;
+        }}
+
+        [data-baseweb="select"] span,
+        [data-testid="stSelectbox"] span,
+        [data-testid="stMultiSelect"] span {{
+            color: {c["texto"]} !important;
+        }}
+
+        [data-baseweb="select"] svg {{
+            fill: {c["texto"]} !important;
             color: {c["texto"]} !important;
         }}
 
@@ -257,22 +284,17 @@ def aplicar_tema():
         }}
 
 
-        /* ==========================================
+        /* ==================================================
            RADIOS Y CHECKBOXES
-        ========================================== */
-
-        input[type="radio"],
-        input[type="checkbox"] {{
-            accent-color: {c["principal"]} !important;
-        }}
+        ================================================== */
 
         [data-testid="stRadio"] label,
         [data-testid="stCheckbox"] label {{
             color: {c["texto"]} !important;
         }}
 
-        [data-testid="stRadio"] label *,
-        [data-testid="stCheckbox"] label * {{
+        [data-testid="stRadio"] label span,
+        [data-testid="stCheckbox"] label span {{
             color: {c["texto"]} !important;
         }}
 
@@ -294,20 +316,41 @@ def aplicar_tema():
             border-color: {c["principal"]} !important;
         }}
 
+        /* Círculo exterior del radio */
+
         [data-baseweb="radio"] > div:first-child {{
-            border-color: {c["principal"]} !important;
+            background-color: transparent !important;
+            border: 2px solid {c["secundario"]} !important;
+            box-shadow: none !important;
         }}
 
-        [data-baseweb="radio"] input:checked + div,
-        [data-baseweb="radio"] input:checked ~ div {{
+        /* Círculo interior cuando está seleccionado */
+
+        [data-baseweb="radio"] input:checked + div {{
             border-color: {c["principal"]} !important;
+            background-color: transparent !important;
+        }}
+
+        [data-baseweb="radio"] input:checked + div > div {{
             background-color: {c["principal"]} !important;
+            border-color: {c["principal"]} !important;
+        }}
+
+        /* Checkbox */
+
+        [data-baseweb="checkbox"] > div:first-child {{
+            border-color: {c["secundario"]} !important;
+        }}
+
+        [data-baseweb="checkbox"] input:checked + div {{
+            background-color: {c["principal"]} !important;
+            border-color: {c["principal"]} !important;
         }}
 
 
-        /* ==========================================
-           TARJETAS DE SELECCIÓN DE LINAJE Y RAZA
-        ========================================== */
+        /* ==================================================
+           TARJETAS DE SELECCIÓN
+        ================================================== */
 
         div[class*="st-key-linaje_"] [role="radiogroup"] label,
         div[class*="st-key-raza_"] [role="radiogroup"] label,
@@ -321,15 +364,6 @@ def aplicar_tema():
             border-radius: 11px !important;
         }}
 
-        div[class*="st-key-linaje_"] [role="radiogroup"] label *,
-        div[class*="st-key-raza_"] [role="radiogroup"] label *,
-        div[class*="st-key-tipo_reptil_"] [role="radiogroup"] label *,
-        div[class*="st-key-mixto_tipo_reptil_"] [role="radiogroup"] label *,
-        div[class*="st-key-categoria_feral_"] [role="radiogroup"] label *,
-        div[class*="st-key-mixto_feral_"] [role="radiogroup"] label * {{
-            color: {c["texto"]} !important;
-        }}
-
         div[class*="st-key-linaje_"] [role="radiogroup"] label:has(input:checked),
         div[class*="st-key-raza_"] [role="radiogroup"] label:has(input:checked),
         div[class*="st-key-tipo_reptil_"] [role="radiogroup"] label:has(input:checked),
@@ -341,9 +375,9 @@ def aplicar_tema():
         }}
 
 
-        /* ==========================================
+        /* ==================================================
            SLIDERS
-        ========================================== */
+        ================================================== */
 
         [data-testid="stSlider"] {{
             color: {c["principal"]} !important;
@@ -359,9 +393,9 @@ def aplicar_tema():
         }}
 
 
-        /* ==========================================
-           BOTONES
-        ========================================== */
+        /* ==================================================
+           BOTONES GENERALES
+        ================================================== */
 
         [data-testid="stAppViewContainer"] div.stButton > button,
         [data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button {{
@@ -384,20 +418,28 @@ def aplicar_tema():
             border-color: {c["secundario"]} !important;
         }}
 
+        /* Controles + y - de los campos numéricos */
+
         [data-testid="stNumberInput"] button {{
             background-color: {c["superficie_secundaria"]} !important;
             color: {c["texto"]} !important;
-            border-color: {c["borde"]} !important;
+            border: none !important;
+            box-shadow: none !important;
         }}
 
-        [data-testid="stNumberInput"] button * {{
+        [data-testid="stNumberInput"] button:hover {{
+            background-color: {c["cabecera_bebe"]} !important;
+        }}
+
+        [data-testid="stNumberInput"] button svg {{
+            fill: {c["texto"]} !important;
             color: {c["texto"]} !important;
         }}
 
 
-        /* ==========================================
+        /* ==================================================
            AVISOS NATIVOS
-        ========================================== */
+        ================================================== */
 
         [data-testid="stAlert"] {{
             background-color: {c["superficie"]} !important;
@@ -420,9 +462,9 @@ def aplicar_tema():
         }}
 
 
-        /* ==========================================
+        /* ==================================================
            MÉTRICAS
-        ========================================== */
+        ================================================== */
 
         [data-testid="stMetric"] {{
             background-color: {c["tarjeta"]} !important;
@@ -436,9 +478,9 @@ def aplicar_tema():
         }}
 
 
-        /* ==========================================
-           TARJETAS DE BEBÉS / EXPANSORES
-        ========================================== */
+        /* ==================================================
+           TARJETAS DE BEBÉS Y EXPANSORES
+        ================================================== */
 
         [data-testid="stExpander"] {{
             background-color: {c["tarjeta"]} !important;
@@ -472,9 +514,9 @@ def aplicar_tema():
         }}
 
 
-        /* ==========================================
+        /* ==================================================
            SEPARADORES Y PESTAÑAS
-        ========================================== */
+        ================================================== */
 
         hr {{
             border-color: {c["borde"]} !important;
@@ -489,9 +531,9 @@ def aplicar_tema():
         }}
 
 
-        /* ==========================================
+        /* ==================================================
            SELECCIÓN DE TEXTO
-        ========================================== */
+        ================================================== */
 
         ::selection {{
             background-color: {c["secundario"]};
@@ -513,8 +555,7 @@ def mostrar_controles_apariencia():
     if "modo_oscuro" not in st.session_state:
         st.session_state["modo_oscuro"] = False
 
-    # Por ahora, la aplicación trabaja exclusivamente
-    # con la paleta Durazno.
+    # Por ahora solamente utilizamos Durazno.
     st.session_state["paletas_aplicadas"] = ["Durazno"]
 
     with st.sidebar:
