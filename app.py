@@ -1,12 +1,11 @@
 
 import streamlit as st
-import pandas as pd
 import random
 import math
-import copy
+import pandas as pd
 
 # =====================================================
-# 1. CONFIGURACIÓN GENERAL
+# 1. CONFIGURACIÓN
 # =====================================================
 
 st.set_page_config(
@@ -16,45 +15,29 @@ st.set_page_config(
 )
 
 st.title("OC Reproductive Simulator")
-st.caption("Simulador fantástico de concepción, reproducción y herencia.")
+st.caption("Concepción, descendencia y herencia fantástica")
 
 # =====================================================
-# 2. CATEGORÍAS Y RAZAS
+# 2. RAZAS POR CATEGORÍA
 # =====================================================
 
 RAZAS_POR_CATEGORIA = {
     "Linaje humanoide": [
-        "Humano",
-        "Ángel",
-        "Demonio",
-        "Elfo",
-        "Brujo",
-        "Hada",
-        "Otra"
+        "Humano", "Ángel", "Demonio", "Elfo",
+        "Brujo", "Hada", "Otra"
     ],
     "Linaje feral": [
-        "Lobo",
-        "Zorro",
-        "Kitsune",
-        "Otra"
+        "Lobo", "Zorro", "Kitsune", "Otra"
     ],
     "Linaje de ultratumba": [
-        "Vampiro",
-        "Fantasma",
-        "No muerto",
-        "Otra"
+        "Vampiro", "Fantasma", "No muerto", "Otra"
     ],
     "Linaje marino": [
-        "Sirena",
-        "Tritón",
-        "Otra"
+        "Sirena", "Tritón", "Kelpie", "Otra"
     ]
 }
 
 CATEGORIAS = list(RAZAS_POR_CATEGORIA.keys())
-
-# Multiplicadores ficticios de fertilidad por categoría.
-# Se combinan mediante una media geométrica.
 
 MODIFICADORES_CATEGORIA = {
     "Linaje humanoide": 1.00,
@@ -75,7 +58,7 @@ HABILIDADES = {
     "Vampiro": [
         "No aparece en espejos",
         "Visión nocturna",
-        "Sensibilidad a la luz solar",
+        "Sensibilidad al sol",
         "Transformación en murciélago"
     ],
     "Lobo": [
@@ -137,6 +120,12 @@ HABILIDADES = {
         "Adaptación al medio acuático",
         "Rasgos marinos"
     ],
+    "Kelpie": [
+        "Forma equina acuática",
+        "Transformación entre forma equina y humanoide",
+        "Afinidad con cuerpos de agua",
+        "Velocidad en el agua"
+    ],
     "No muerto": [
         "Fisiología no muerta",
         "Resistencia sobrenatural"
@@ -147,79 +136,81 @@ HABILIDADES = {
 }
 
 # =====================================================
-# 4. PROBABILIDAD HUMANA POR EDAD
+# 4. FERTILIDAD HUMANA POR EDAD
 # =====================================================
 
 def fertilidad_humana(edad):
-    """
-    Probabilidad aproximada de concepción por ciclo mensual.
 
-    Son valores de modelado basados en referencias humanas.
-    No representan una tabla clínica exacta para cada edad.
-    """
-
-    edades = [
-        18, 20, 25, 30, 35, 40, 45, 48, 50
-    ]
+    edades = [18, 20, 25, 30, 35, 40, 45, 48, 50]
 
     probabilidades = [
         0.22, 0.22, 0.20, 0.20,
         0.12, 0.04, 0.01, 0.002, 0.0
     ]
 
-    return max(
-        0,
-        min(0.22, float(
-            __import__("numpy").interp(
-                edad,
-                edades,
-                probabilidades
+    if edad <= edades[0]:
+        return probabilidades[0]
+
+    if edad >= edades[-1]:
+        return probabilidades[-1]
+
+    for i in range(len(edades) - 1):
+
+        if edades[i] <= edad <= edades[i + 1]:
+
+            proporcion = (
+                (edad - edades[i]) /
+                (edades[i + 1] - edades[i])
             )
-        ))
-    )
+
+            return (
+                probabilidades[i] +
+                proporcion *
+                (probabilidades[i + 1] - probabilidades[i])
+            )
+
+    return 0.0
 
 
 # =====================================================
 # 5. CICLOS REPRODUCTIVOS
 # =====================================================
 
-def obtener_oportunidades(categoria, meses):
-    """
-    Devuelve los meses en los que existe una oportunidad
-    reproductiva según la categoría.
-    """
+def obtener_oportunidades(categoria, meses, mes_inicio):
 
-    if categoria == "Linaje humanoide":
-        return list(range(1, meses + 1))
+    oportunidades = []
 
-    elif categoria == "Linaje feral":
-        # Una temporada principal de celo en invierno.
-        # Se usa el primer mes de cada año como referencia.
-        return [
-            m for m in range(1, meses + 1)
-            if (m - 1) % 12 == 0
-        ]
+    for i in range(meses):
 
-    elif categoria == "Linaje de ultratumba":
-        # Ciclos más largos: una oportunidad cada tres meses.
-        return list(range(3, meses + 1, 3))
+        mes_calendario = (
+            (mes_inicio - 1 + i) % 12
+        ) + 1
 
-    elif categoria == "Linaje marino":
-        # Perfil independiente de sirenas:
-        # una temporada reproductiva anual.
-        return [
-            m for m in range(1, meses + 1)
-            if (m - 1) % 12 == 3
-        ]
+        if categoria == "Linaje humanoide":
+            # Un ciclo mensual.
+            oportunidades.append(i + 1)
 
-    return []
+        elif categoria == "Linaje feral":
+            # Temporada principal de celo en invierno.
+            # Enero representa la oportunidad anual.
+            if mes_calendario == 1:
+                oportunidades.append(i + 1)
+
+        elif categoria == "Linaje de ultratumba":
+            # Un ciclo cada tres meses.
+            if (i + 1) % 3 == 0:
+                oportunidades.append(i + 1)
+
+        elif categoria == "Linaje marino":
+            # Temporada reproductiva anual ficticia.
+            # Junio representa el mes de referencia.
+            if mes_calendario == 6:
+                oportunidades.append(i + 1)
+
+    return oportunidades
 
 
 def probabilidad_base(categoria, edad):
-    """
-    Probabilidad por oportunidad reproductiva.
-    Los valores ferales, espectrales y marinos son ficticios.
-    """
 
     if categoria == "Linaje humanoide":
         return fertilidad_humana(edad)
@@ -231,7 +222,9 @@ def probabilidad_base(categoria, edad):
         return 0.06
 
     if categoria == "Linaje marino":
-        return 0.35
+        # Perfil narrativo inspirado en cetáceos.
+        # No es un promedio de todos los mamíferos marinos.
+        return 0.30
 
     return 0.0
 
@@ -241,6 +234,7 @@ def probabilidad_base(categoria, edad):
 # =====================================================
 
 def calcular_efecto(tipo, rng):
+
     if tipo == "Efecto arcano":
         return rng.uniform(1.30, 1.50)
 
@@ -251,7 +245,7 @@ def calcular_efecto(tipo, rng):
 
 
 # =====================================================
-# 7. CALCULAR CONCEPCIÓN
+# 7. CONCEPCIÓN
 # =====================================================
 
 def calcular_concepcion(
@@ -259,16 +253,16 @@ def calcular_concepcion(
     categoria_otro,
     edad_gestante,
     meses_intento,
+    mes_inicio,
     efecto,
     rng
 ):
+
     oportunidades = obtener_oportunidades(
         categoria_gestante,
-        meses_intento
+        meses_intento,
+        mes_inicio
     )
-
-    if not oportunidades:
-        return False, None, 0, 0
 
     modificador_a = MODIFICADORES_CATEGORIA[
         categoria_gestante
@@ -298,77 +292,118 @@ def calcular_concepcion(
     probabilidad = min(probabilidad, 0.95)
 
     for mes in oportunidades:
-        if rng.random() < probabilidad:
-            return (
-                True,
-                mes,
-                probabilidad,
-                multiplicador_efecto
-            )
 
-    return (
-        False,
-        None,
-        probabilidad,
-        multiplicador_efecto
-    )
+        if rng.random() < probabilidad:
+
+            return {
+                "concebido": True,
+                "mes": mes,
+                "probabilidad": probabilidad,
+                "multiplicador": multiplicador_efecto,
+                "oportunidades": len(oportunidades)
+            }
+
+    return {
+        "concebido": False,
+        "mes": None,
+        "probabilidad": probabilidad,
+        "multiplicador": multiplicador_efecto,
+        "oportunidades": len(oportunidades)
+    }
 
 
 # =====================================================
 # 8. NÚMERO DE BEBÉS
 # =====================================================
 
-def calcular_numero_bebes(categoria, rng):
-    """
-    Probabilidades simplificadas por embarazo.
-    Son parámetros narrativos ajustables.
-    """
+def calcular_numero_bebes(
+    categoria,
+    raza_a,
+    raza_b,
+    rng
+):
 
-    prob_gemelos = 0.015
-    prob_trillizos = 0.0008
+    # Pareja de dos lobos:
+    # 20% un cachorro, 45% dos, 35% tres.
 
+    if raza_a == "Lobo" and raza_b == "Lobo":
+
+        cantidad = rng.choices(
+            [1, 2, 3],
+            weights=[20, 45, 35],
+            k=1
+        )[0]
+
+        identicos = (
+            cantidad == 2 and
+            rng.random() < 0.20
+        )
+
+        return cantidad, identicos
+
+    # Otras parejas ferales.
     if categoria == "Linaje feral":
-        prob_gemelos *= 1.8
-        prob_trillizos *= 2.5
 
-    elif categoria == "Linaje de ultratumba":
-        prob_gemelos *= 0.6
-        prob_trillizos *= 0.4
+        cantidad = rng.choices(
+            [1, 2, 3],
+            weights=[55, 30, 15],
+            k=1
+        )[0]
 
-    elif categoria == "Linaje marino":
-        prob_gemelos *= 1.0
-        prob_trillizos *= 1.0
+        identicos = (
+            cantidad == 2 and
+            rng.random() < 0.20
+        )
 
-    prob_gemelos = min(prob_gemelos, 0.20)
-    prob_trillizos = min(prob_trillizos, 0.05)
+        return cantidad, identicos
 
-    if rng.random() < prob_trillizos:
-        return 3, False
+    # Mamíferos marinos: normalmente una sola cría.
+    if categoria == "Linaje marino":
 
-    if rng.random() < prob_gemelos:
-        # Aproximación narrativa: una parte de los
-        # embarazos gemelares serán de gemelos idénticos.
-        identicos = rng.random() < 0.20
-        return 2, identicos
+        cantidad = rng.choices(
+            [1, 2, 3],
+            weights=[99.5, 0.45, 0.05],
+            k=1
+        )[0]
 
-    return 1, False
+        identicos = (
+            cantidad == 2 and
+            rng.random() < 0.20
+        )
+
+        return cantidad, identicos
+
+    # Perfil humanoide y ultratumba.
+    cantidad = rng.choices(
+        [1, 2, 3],
+        weights=[98.4, 1.5, 0.1],
+        k=1
+    )[0]
+
+    identicos = (
+        cantidad == 2 and
+        rng.random() < 0.20
+    )
+
+    return cantidad, identicos
 
 
 # =====================================================
-# 9. HERENCIA RACIAL
+# 9. COMPOSICIÓN RACIAL
 # =====================================================
 
 def calcular_composicion(
     raza_a,
     raza_b,
     efecto,
-    raza_favorecida,
-    rng
+    raza_favorecida
 ):
+
     if raza_a == raza_b:
         return {raza_a: 100.0}
 
     if efecto == "Efecto de linaje":
+
         if raza_favorecida == raza_a:
             return {
                 raza_a: 90.0,
@@ -387,6 +422,7 @@ def calcular_composicion(
 
 
 def elegir_raza_principal(composicion, rng):
+
     razas = list(composicion.keys())
     pesos = list(composicion.values())
 
@@ -406,6 +442,7 @@ def heredar_habilidades(
     composicion,
     rng
 ):
+
     habilidades_principales = HABILIDADES.get(
         raza_principal,
         ["Rasgos por definir"]
@@ -419,6 +456,7 @@ def heredar_habilidades(
     ]
 
     for raza_secundaria in otras_razas:
+
         porcentaje = composicion[raza_secundaria]
 
         habilidades_secundarias = HABILIDADES.get(
@@ -429,9 +467,8 @@ def heredar_habilidades(
         if not habilidades_secundarias:
             continue
 
-        # Un linaje secundario puede manifestar
-        # una o dos habilidades.
         if porcentaje >= 40:
+
             cantidad = min(
                 len(habilidades_secundarias),
                 rng.randint(1, 2)
@@ -445,9 +482,11 @@ def heredar_habilidades(
             )
 
         else:
-            # Un linaje muy minoritario puede quedar
-            # latente o expresar una característica.
+
+            # Linaje minoritario:
+            # 25% de posibilidad de expresar un rasgo.
             if rng.random() < 0.25:
+
                 heredadas.append(
                     rng.choice(habilidades_secundarias)
                 )
@@ -466,6 +505,7 @@ def generar_bebe(
     raza_favorecida,
     rng
 ):
+
     sexo = rng.choices(
         ["Niño", "Niña"],
         weights=[51.2, 48.8],
@@ -476,8 +516,7 @@ def generar_bebe(
         raza_a,
         raza_b,
         efecto,
-        raza_favorecida,
-        rng
+        raza_favorecida
     )
 
     raza_principal = elegir_raza_principal(
@@ -508,11 +547,11 @@ def generar_hermanos(
     raza_favorecida,
     rng
 ):
+
     bebes = []
 
     if cantidad == 2 and identicos:
-        # Los gemelos idénticos comparten sexo,
-        # composición genética y habilidades.
+
         primero = generar_bebe(
             raza_a,
             raza_b,
@@ -521,11 +560,19 @@ def generar_hermanos(
             rng
         )
 
-        bebes.append(primero)
-        bebes.append(copy.deepcopy(primero))
+        bebes = [
+            primero,
+            dict(
+                primero,
+                composicion=dict(primero["composicion"]),
+                habilidades=list(primero["habilidades"])
+            )
+        ]
 
     else:
+
         for _ in range(cantidad):
+
             bebes.append(
                 generar_bebe(
                     raza_a,
@@ -540,16 +587,101 @@ def generar_hermanos(
 
 
 # =====================================================
-# 12. INTERFAZ: PROGENITORES
+# 12. FUNCIONES PARA MOSTRAR RESULTADOS
 # =====================================================
 
-st.header("1. Configuración de los progenitores")
+def mostrar_resultado(registro):
+
+    if not registro["concebido"]:
+
+        st.error("No ocurrió la concepción.")
+
+        st.write(
+            f"Probabilidad por oportunidad: "
+            f"{registro['probabilidad'] * 100:.2f}%"
+        )
+
+        st.write(
+            f"Oportunidades reproductivas disponibles: "
+            f"{registro['oportunidades']}"
+        )
+
+        st.write(
+            "No hubo embarazo durante el período seleccionado."
+        )
+
+        return
+
+    st.success("¡Ocurrió la concepción!")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Mes de concepción",
+        registro["mes"]
+    )
+
+    col2.metric(
+        "Cantidad de bebés",
+        len(registro["bebes"])
+    )
+
+    col3.metric(
+        "Probabilidad por oportunidad",
+        f"{registro['probabilidad'] * 100:.2f}%"
+    )
+
+    st.write(
+        f"Multiplicador del efecto: "
+        f"×{registro['multiplicador']:.2f}"
+    )
+
+    if registro["identicos"]:
+        st.info("Se generó un par de gemelos idénticos.")
+
+    elif len(registro["bebes"]) == 2:
+        st.info("Se generaron mellizos.")
+
+    st.divider()
+    st.subheader("Descendencia")
+
+    for i, bebe in enumerate(registro["bebes"], start=1):
+
+        with st.expander(
+            f"Bebé {i}: {bebe['sexo']} — {bebe['raza']}",
+            expanded=True
+        ):
+
+            st.write(f"**Sexo:** {bebe['sexo']}")
+            st.write(f"**Raza principal:** {bebe['raza']}")
+
+            st.markdown("**Composición de linaje:**")
+
+            for raza, porcentaje in bebe["composicion"].items():
+
+                st.write(
+                    f"- {raza}: {porcentaje:.0f}%"
+                )
+
+            st.markdown("**Habilidades heredadas:**")
+
+            for habilidad in bebe["habilidades"]:
+                st.write(f"- {habilidad}")
+
+
+# =====================================================
+# 13. INTERFAZ DE PROGENITORES
+# =====================================================
+
+st.header("1. Configuración de progenitores")
 
 col_a, col_b = st.columns(2)
 
 
 def crear_progenitor(columna, letra):
+
     with columna:
+
         st.subheader(f"Progenitor {letra}")
 
         nombre = st.text_input(
@@ -577,14 +709,13 @@ def crear_progenitor(columna, letra):
         ]
 
         raza = st.selectbox(
-            "Raza disponible",
+            "Raza",
             razas_disponibles,
             key=f"raza_{letra}"
         )
 
-        raza_personalizada = ""
-
         if raza == "Otra":
+
             raza_personalizada = st.text_input(
                 "Nombre de la raza personalizada",
                 key=f"otra_{letra}"
@@ -607,7 +738,7 @@ progenitor_b = crear_progenitor(col_b, "B")
 st.divider()
 
 # =====================================================
-# 13. INTERFAZ: REPRODUCCIÓN
+# 14. CONFIGURACIÓN REPRODUCTIVA
 # =====================================================
 
 st.header("2. Configuración reproductiva")
@@ -619,30 +750,45 @@ gestante = st.radio(
 )
 
 if gestante == "Progenitor A":
+
     progenitor_gestante = progenitor_a
     otro_progenitor = progenitor_b
+
 else:
+
     progenitor_gestante = progenitor_b
     otro_progenitor = progenitor_a
 
+
 meses_intento = st.slider(
-    "¿Durante cuántos meses intentan concebir?",
+    "Meses intentando concebir",
     min_value=1,
     max_value=60,
     value=12
 )
 
-st.info(
-    "Los ciclos humanoides son mensuales; "
-    "los ferales tienen una temporada principal de celo "
-    "en invierno; los de ultratumba son más largos; "
-    "y las sirenas tienen una temporada marina independiente."
+mes_inicio = st.selectbox(
+    "Mes en que comienzan los intentos",
+    list(range(1, 13)),
+    format_func=lambda m: [
+        "Enero", "Febrero", "Marzo", "Abril",
+        "Mayo", "Junio", "Julio", "Agosto",
+        "Septiembre", "Octubre", "Noviembre",
+        "Diciembre"
+    ][m - 1]
+)
+
+st.caption(
+    "Los humanoides tienen ciclos mensuales. "
+    "Los ferales tienen una temporada de celo invernal. "
+    "Los de ultratumba tienen ciclos trimestrales. "
+    "Los marinos tienen una temporada anual."
 )
 
 st.divider()
 
 # =====================================================
-# 14. INTERFAZ: EFECTOS
+# 15. EFECTOS ESPECIALES
 # =====================================================
 
 st.header("3. Efectos especiales")
@@ -659,26 +805,29 @@ efecto = st.selectbox(
 raza_favorecida = None
 
 if efecto == "Efecto arcano":
+
     st.info(
-        "El efecto arcano multiplica la probabilidad "
-        "de concepción entre ×1.30 y ×1.50. "
-        "No modifica los porcentajes raciales."
+        "Multiplica la probabilidad de concepción "
+        "entre ×1.30 y ×1.50. No modifica la herencia racial."
     )
 
 elif efecto == "Efecto de linaje":
+
     st.info(
-        "El efecto de linaje multiplica la probabilidad "
-        "de concepción entre ×2.00 y ×2.50. "
-        "Además, favorece una raza con herencia 90/10."
+        "Multiplica la probabilidad de concepción "
+        "entre ×2.00 y ×2.50 y favorece un linaje "
+        "con una distribución 90/10."
     )
 
     raza_favorecida = st.selectbox(
-        "¿Qué linaje favorece el efecto?",
+        "Linaje favorecido",
         [
             progenitor_a["raza"],
             progenitor_b["raza"]
         ]
     )
+
+st.divider()
 
 semilla = st.number_input(
     "Semilla aleatoria (0 = aleatoria)",
@@ -687,13 +836,16 @@ semilla = st.number_input(
     value=0
 )
 
-st.divider()
+st.caption(
+    "Una semilla distinta de cero permite repetir "
+    "una simulación con los mismos parámetros."
+)
 
 # =====================================================
-# 15. SIMULACIÓN
+# 16. EJECUTAR SIMULACIÓN
 # =====================================================
 
-st.header("4. Resultado")
+st.header("4. Simulación")
 
 if st.button(
     "Intentar concepción",
@@ -705,38 +857,37 @@ if st.button(
         None if semilla == 0 else int(semilla)
     )
 
-    concibio, mes, probabilidad, multiplicador = (
-        calcular_concepcion(
-            progenitor_gestante["categoria"],
-            otro_progenitor["categoria"],
-            progenitor_gestante["edad"],
-            meses_intento,
-            efecto,
-            rng
-        )
+    resultado = calcular_concepcion(
+        progenitor_gestante["categoria"],
+        otro_progenitor["categoria"],
+        progenitor_gestante["edad"],
+        meses_intento,
+        mes_inicio,
+        efecto,
+        rng
     )
 
-    if not concibio:
+    registro = {
+        "progenitor_a": dict(progenitor_a),
+        "progenitor_b": dict(progenitor_b),
+        "gestante": progenitor_gestante["nombre"],
+        "efecto": efecto,
+        "semilla": int(semilla),
+        "concebido": resultado["concebido"],
+        "mes": resultado["mes"],
+        "probabilidad": resultado["probabilidad"],
+        "multiplicador": resultado["multiplicador"],
+        "oportunidades": resultado["oportunidades"],
+        "identicos": False,
+        "bebes": []
+    }
 
-        st.error(
-            "No ocurrió la concepción durante "
-            "el período seleccionado."
-        )
-
-        st.write(
-            "No hubo embarazo esta vez. "
-            "Puedes volver a intentarlo con otra simulación."
-        )
-
-        st.caption(
-            f"Probabilidad por oportunidad reproductiva: "
-            f"{probabilidad * 100:.2f}%"
-        )
-
-    else:
+    if resultado["concebido"]:
 
         cantidad, identicos = calcular_numero_bebes(
             progenitor_gestante["categoria"],
+            progenitor_a["raza"],
+            progenitor_b["raza"],
             rng
         )
 
@@ -750,83 +901,26 @@ if st.button(
             rng
         )
 
-        st.success("¡Ocurrió la concepción!")
+        registro["bebes"] = bebes
+        registro["identicos"] = identicos
 
-        st.metric(
-            "Mes de concepción",
-            mes
-        )
+    if "historial" not in st.session_state:
+        st.session_state.historial = []
 
-        st.metric(
-            "Cantidad de bebés",
-            cantidad
-        )
+    registro["numero"] = len(
+        st.session_state.historial
+    ) + 1
 
-        if identicos:
-            st.info(
-                "Se generó un par de gemelos idénticos."
-            )
-        elif cantidad == 2:
-            st.info(
-                "Se generaron mellizos."
-            )
+    st.session_state.historial.append(registro)
 
-        st.write(
-            f"Probabilidad por oportunidad: "
-            f"{probabilidad * 100:.2f}%"
-        )
-
-        st.write(
-            f"Multiplicador aplicado: ×{multiplicador:.2f}"
-        )
-
-        st.divider()
-        st.subheader("Descendencia")
-
-        for i, bebe in enumerate(bebes, start=1):
-
-            with st.expander(
-                f"Bebé {i} — {bebe['sexo']} — {bebe['raza']}",
-                expanded=True
-            ):
-
-                st.markdown(
-                    f"**Sexo:** {bebe['sexo']}"
-                )
-
-                st.markdown(
-                    f"**Raza principal:** {bebe['raza']}"
-                )
-
-                st.markdown("**Composición de linaje:**")
-
-                for raza, porcentaje in (
-                    bebe["composicion"].items()
-                ):
-                    st.write(
-                        f"- {raza}: {porcentaje:.0f}%"
-                    )
-
-                st.markdown("**Habilidades heredadas:**")
-
-                for habilidad in bebe["habilidades"]:
-                    st.write(f"- {habilidad}")
-
-        # Guardar el resultado en el historial de sesión.
-        if "historial" not in st.session_state:
-            st.session_state.historial = []
-
-        st.session_state.historial.append({
-            "Progenitor A": progenitor_a["nombre"],
-            "Progenitor B": progenitor_b["nombre"],
-            "Mes de concepción": mes,
-            "Número de bebés": cantidad,
-            "Efecto": efecto
-        })
+    # Mostrar el registro recién generado al actualizar la página.
+    st.session_state["registro_seleccionado"] = (
+        registro["numero"] - 1
+    )
 
 
 # =====================================================
-# 16. HISTORIAL
+# 17. HISTORIAL INTERACTIVO
 # =====================================================
 
 st.divider()
@@ -835,57 +929,141 @@ st.header("5. Historial de simulaciones")
 if "historial" not in st.session_state:
     st.session_state.historial = []
 
-if st.session_state.historial:
+historial = st.session_state.historial
 
-    historial_df = pd.DataFrame(
-        st.session_state.historial
+if historial:
+
+    indices = list(range(len(historial)))
+
+    def etiqueta_historial(indice):
+
+        r = historial[indice]
+
+        nombre_a = r["progenitor_a"]["nombre"]
+        nombre_b = r["progenitor_b"]["nombre"]
+
+        if r["concebido"]:
+
+            resumen = (
+                f"{len(r['bebes'])} bebé(s)"
+            )
+
+        else:
+
+            resumen = "Sin concepción"
+
+        return (
+            f"Simulación {indice + 1} | "
+            f"{nombre_a} + {nombre_b} | "
+            f"{resumen}"
+        )
+
+    indice_guardado = st.session_state.get(
+        "registro_seleccionado",
+        len(historial) - 1
     )
 
-    st.dataframe(
-        historial_df,
-        use_container_width=True,
-        hide_index=True
+    indice_guardado = min(
+        indice_guardado,
+        len(historial) - 1
     )
 
-    if st.button("Borrar historial"):
+    seleccionado = st.selectbox(
+        "Selecciona una simulación anterior para consultar sus resultados",
+        indices,
+        index=indice_guardado,
+        format_func=etiqueta_historial
+    )
+
+    st.session_state["registro_seleccionado"] = seleccionado
+
+    registro = historial[seleccionado]
+
+    st.subheader(
+        f"Resultado de la simulación {seleccionado + 1}"
+    )
+
+    st.write(
+        f"**Progenitor A:** "
+        f"{registro['progenitor_a']['nombre']} "
+        f"({registro['progenitor_a']['raza']})"
+    )
+
+    st.write(
+        f"**Progenitor B:** "
+        f"{registro['progenitor_b']['nombre']} "
+        f"({registro['progenitor_b']['raza']})"
+    )
+
+    st.write(
+        f"**Progenitor gestante:** {registro['gestante']}"
+    )
+
+    st.write(
+        f"**Efecto:** {registro['efecto']}"
+    )
+
+    st.write(
+        f"**Semilla:** {registro['semilla']}"
+    )
+
+    mostrar_resultado(registro)
+
+    if st.button("Borrar todo el historial"):
+
         st.session_state.historial = []
+
+        if "registro_seleccionado" in st.session_state:
+            del st.session_state["registro_seleccionado"]
+
         st.rerun()
 
 else:
+
     st.caption(
-        "Todavía no hay simulaciones guardadas."
+        "Todavía no hay simulaciones guardadas. "
+        "Los resultados aparecerán aquí."
     )
 
 
 # =====================================================
-# 17. NOTAS
+# 18. NOTAS ESTADÍSTICAS
 # =====================================================
 
-with st.expander("Notas sobre las estadísticas"):
+with st.expander("Notas sobre las probabilidades"):
 
     st.markdown("""
-    **Datos humanos aproximados**
+    **Humanoides**
 
-    La fertilidad humanoide utiliza una curva mensual
-    simplificada por edad. Se toma como referencia que
-    la probabilidad por ciclo es cercana al 20% alrededor
-    de los 30 años y cae por debajo del 5% alrededor
-    de los 40 años.
+    La curva de fertilidad por edad es una aproximación
+    de modelado basada en referencias humanas. No es una
+    tabla clínica exacta para cada edad.
 
-    **Reglas fantásticas**
+    **Ferales**
 
-    Los perfiles feral, de ultratumba y marino son
-    parámetros narrativos, no promedios zoológicos.
+    El perfil feral es ficticio. La temporada principal
+    de celo se representa en invierno.
 
-    El perfil marino representa una temporada reproductiva
-    anual ficticia para sirenas y tritones. No existe una
-    probabilidad universal aplicable a todos los peces.
+    Las parejas de lobos tienen una distribución especial
+    de camadas: 20% un cachorro, 45% dos y 35% tres.
+
+    **Ultratumba**
+
+    Se utiliza un ciclo cada tres meses y una probabilidad
+    reducida por oportunidad.
+
+    **Marinos**
+
+    Se utiliza un perfil inspirado en mamíferos marinos,
+    especialmente cetáceos: temporada anual y predominio
+    de una sola cría. La probabilidad del 30% es un
+    parámetro narrativo de referencia, no una tasa
+    universal de sirenas, kelpies o mamíferos marinos.
 
     **Herencia**
 
-    La composición racial es una herramienta narrativa.
-    No equivale a porcentajes genéticos humanos reales.
-
-    Los rasgos secundarios pueden quedar latentes o
-    expresarse en una o dos habilidades.
+    Los porcentajes raciales son herramientas narrativas.
+    La raza principal expresa sus habilidades habituales.
+    El linaje secundario puede expresar uno o dos rasgos
+    o permanecer latente.
     """)
