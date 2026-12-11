@@ -1,11 +1,25 @@
+
 import html
 
+import streamlit as st
 import streamlit.components.v1 as components
 
 from modules.configuracion import MESES
+from modules.apariencia import obtener_colores_tema
 
 
 def mostrar_tarjeta_compartible(registro):
+    colores = obtener_colores_tema()
+
+    fondo = colores["fondo"]
+    superficie = colores["tarjeta"]
+    principal = colores["principal"]
+    secundario = colores["secundario"]
+    terciario = colores["terciario"]
+    texto = colores["texto"]
+    texto_secundario = colores["texto_secundario"]
+    borde = colores["borde"]
+
     nombre_a = html.escape(
         str(registro["progenitor_a"]["nombre"])
     )
@@ -144,47 +158,48 @@ def mostrar_tarjeta_compartible(registro):
                 margin: 0;
                 padding: 3px;
                 font-family: Arial, Helvetica, sans-serif;
-                color: #70475b;
-                background: #ffffff;
+                color: {texto};
+                background: {fondo};
             }}
 
             #tarjeta {{
                 width: 100%;
                 min-height: 430px;
                 padding: 42px 35px 32px;
-                background: #f8eaf0;
-                border: 2px solid #e3c4d0;
+                background: {superficie};
+                border: 2px solid {borde};
                 border-radius: 28px;
                 text-align: center;
                 overflow: hidden;
             }}
 
             h1 {{
-                color: #98546f;
+                color: {principal};
                 font-size: 32px;
                 margin: 18px 0 26px;
             }}
 
             .felicidades {{
-                color: #98546f;
+                color: {secundario};
                 font-size: 29px;
                 margin: 22px 0 26px;
             }}
 
             .padres {{
-                color: #704052;
+                color: {texto};
                 font-size: 35px;
                 margin: 24px 0;
                 overflow-wrap: anywhere;
             }}
 
             .anuncio {{
-                color: #98546f;
+                color: {principal};
                 font-size: 32px;
                 margin: 22px 0;
             }}
 
             .subtitulo {{
+                color: {texto_secundario};
                 font-size: 20px;
                 margin: 24px 0 26px;
             }}
@@ -192,7 +207,7 @@ def mostrar_tarjeta_compartible(registro):
             .tipo {{
                 font-size: 18px;
                 font-weight: bold;
-                color: #98546f;
+                color: {secundario};
             }}
 
             .bebes {{
@@ -209,42 +224,46 @@ def mostrar_tarjeta_compartible(registro):
                 width: 400px;
                 max-width: 100%;
                 min-height: 350px;
-                background: #ffffff;
+                background: {fondo};
+                border: 1px solid {borde};
+                border-top: 5px solid {terciario};
                 border-radius: 19px;
                 padding: 25px 18px;
-                color: #70475b;
+                color: {texto};
                 overflow-wrap: anywhere;
             }}
 
             .bebe h3 {{
                 text-align: center;
                 font-size: 23px;
-                color: #98546f;
+                color: {secundario};
                 margin: 15px 0 25px;
             }}
 
             .bebe h2 {{
                 text-align: center;
                 font-size: 29px;
-                color: #704052;
+                color: {texto};
                 margin: 22px 0;
             }}
 
             .bebe .raza {{
                 font-size: 20px;
-                color: #704052;
+                color: {principal};
                 margin: 20px 0 25px;
             }}
 
             .detalle {{
                 font-size: 18px;
                 line-height: 1.4;
+                color: {texto};
             }}
 
             .detalle strong {{
                 display: block;
                 margin-top: 14px;
                 font-size: 18px;
+                color: {secundario};
             }}
 
             .detalle ul {{
@@ -256,11 +275,11 @@ def mostrar_tarjeta_compartible(registro):
             .mes {{
                 font-size: 20px;
                 margin-top: 32px;
-                color: #70475b;
+                color: {texto_secundario};
             }}
 
             .pie {{
-                color: #98677d;
+                color: {texto_secundario};
                 font-size: 14px;
                 margin-top: 32px;
                 line-height: 1.2;
@@ -273,13 +292,18 @@ def mostrar_tarjeta_compartible(registro):
             }}
 
             button {{
-                background: #98546f;
-                color: white;
-                border: none;
+                background: {principal};
+                color: {texto};
+                border: 1px solid {borde};
                 border-radius: 10px;
                 padding: 13px 24px;
                 font-size: 16px;
+                font-weight: bold;
                 cursor: pointer;
+            }}
+
+            button:hover {{
+                background: {secundario};
             }}
 
             button:disabled {{
@@ -320,7 +344,7 @@ def mostrar_tarjeta_compartible(registro):
 
                     const canvas = await html2canvas(tarjeta, {{
                         scale: 2,
-                        backgroundColor: "#f8eaf0",
+                        backgroundColor: "{superficie}",
                         useCORS: true,
                         logging: false
                     }});
