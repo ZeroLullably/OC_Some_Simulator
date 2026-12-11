@@ -1,52 +1,108 @@
-
 from modules.configuracion import obtener_habilidades
 
 
-def obtener_distribucion_bebes(categoria, raza_a, raza_b):
+# Distribuciones de referencia por linaje (porcentajes).
+# Humanoide y ultratumba conservan el perfil del archivo original.
+DISTRIBUCIONES_POR_LINAJE = {
+    "Linaje humanoide": {1: 98.4, 2: 1.5, 3: 0.1},
+    "Linaje feral": {1: 55.0, 2: 30.0, 3: 15.0},
+    "Linaje de ultratumba": {1: 98.4, 2: 1.5, 3: 0.1},
+    "Linaje marino": {1: 99.5, 2: 0.45, 3: 0.05},
+}
+
+# Aumento relativo de las probabilidades de 2 o más bebés
+# cuando la persona gestante pertenece al linaje feral.
+FACTOR_CAMADA_MULTIPLE_GESTANTE_FERAL = 1.30
+
+
+def obtener_distribucion_bebes(
+    categoria_a,
+    categoria_b,
+    categoria_gestante
+):
     """
-    Devuelve las probabilidades base (%) para cada cantidad de bebés.
-    Las distribuciones originales se conservan sin cambios.
+    Calcula la distribución (%) según la combinación de linajes.
+
+    Promedia los perfiles de ambos progenitores. Si la persona gestante
+    es feral, aumenta 30% el peso relativo de tener 2 o más bebés.
+    Finalmente normaliza los porcentajes para que sumen 100%.
+
+    Las razas individuales no intervienen: todas las razas de un mismo
+    linaje comparten el mismo perfil.
     """
 
-    if raza_a == "Lobo" and raza_b == "Lobo":
-        return {1: 20.0, 2: 45.0, 3: 35.0}
+    perfil_a = DISTRIBUCIONES_POR_LINAJE.get(
+        categoria_a,
+        DISTRIBUCIONES_POR_LINAJE["Linaje humanoide"]
+    )
+    perfil_b = DISTRIBUCIONES_POR_LINAJE.get(
+        categoria_b,
+        DISTRIBUCIONES_POR_LINAJE["Linaje humanoide"]
+    )
 
-    if categoria == "Linaje feral":
-        return {1: 55.0, 2: 30.0, 3: 15.0}
+    cantidades = sorted(set(perfil_a) | set(perfil_b))
+    distribucion = {
+        cantidad: (
+            perfil_a.get(cantidad, 0.0) +
+            perfil_b.get(cantidad, 0.0)
+        ) / 2
+        for cantidad in cantidades
+    }
 
-    if categoria == "Linaje marino":
-        return {1: 99.5, 2: 0.45, 3: 0.05}
+    if categoria_gestante == "Linaje feral":
+        for cantidad in distribucion:
+            if cantidad > 1:
+                distribucion[cantidad] *= (
+                    FACTOR_CAMADA_MULTIPLE_GESTANTE_FERAL
+                )
 
-    return {1: 98.4, 2: 1.5, 3: 0.1}
+    total = sum(distribucion.values())
+    if total <= 0:
+        return {1: 100.0}
+
+    return {
+        cantidad: porcentaje * 100.0 / total
+        for cantidad, porcentaje in distribucion.items()
+    }
 
 
 def calcular_numero_bebes(
-    categoria,
-    raza_a,
-    raza_b,
+    categoria_a,
+    categoria_b,
+    categoria_gestante,
     rng,
     probabilidades=None
 ):
     """
-    Elige la cantidad de bebés según la distribución base de su linaje,
-    o según una distribución personalizada (porcentajes del 1 al 20).
+    Elige la cantidad de bebés con la distribución de la combinación
+    de linajes, o con porcentajes personalizados desde el modo Admin.
     """
 
     distribucion = (
-        obtener_distribucion_bebes(categoria, raza_a, raza_b)
+        obtener_distribucion_bebes(
+            categoria_a,
+            categoria_b,
+            categoria_gestante
+        )
         if probabilidades is None
         else probabilidades
     )
 
     cantidades = [
-        cantidad
+        int(cantidad)
         for cantidad, probabilidad in distribucion.items()
-        if probabilidad > 0
+        if float(probabilidad) > 0
     ]
     pesos = [
-        distribucion[cantidad]
+        float(distribucion[cantidad])
         for cantidad in cantidades
     ]
+
+    if not cantidades or sum(pesos) <= 0:
+        raise ValueError(
+            "La distribución de bebés debe tener al menos "
+            "una probabilidad mayor que cero."
+        )
 
     cantidad = rng.choices(
         cantidades,
