@@ -187,7 +187,7 @@ def mostrar_interfaz():
         if tipo_cantidad == "Aleatorio":
             st.caption(
                 "Por defecto se utilizarán las probabilidades establecidas "
-                "para el linaje y la raza de los progenitores."
+                "para la combinación de linajes y el linaje de quien gesta."
             )
 
             modificar_probabilidades = st.checkbox(
@@ -197,9 +197,9 @@ def mostrar_interfaz():
 
             if modificar_probabilidades:
                 distribucion_base = obtener_distribucion_bebes(
-                    progenitor_gestante["categoria"],
-                    progenitor_a["raza"],
-                    progenitor_b["raza"]
+                    progenitor_a["categoria"],
+                    progenitor_b["categoria"],
+                    progenitor_gestante["categoria"]
                 )
 
                 st.caption(
@@ -211,12 +211,15 @@ def mostrar_interfaz():
                 columnas_probabilidades = st.columns(4)
 
                 for numero in range(1, 21):
+                    categorias_combinacion = sorted([
+                        progenitor_a["categoria"],
+                        progenitor_b["categoria"]
+                    ])
                     clave = (
-                        "admin_probabilidad_bebes",
-                        progenitor_gestante["categoria"],
-                        progenitor_a["raza"],
-                        progenitor_b["raza"],
-                        numero
+                        f"admin_probabilidad_bebes_"
+                        f"{categorias_combinacion[0]}_"
+                        f"{categorias_combinacion[1]}_"
+                        f"{progenitor_gestante['categoria']}_{numero}"
                     )
 
                     if clave not in st.session_state:
@@ -295,9 +298,9 @@ def mostrar_interfaz():
                             st.stop()
 
                     cantidad, identicos = calcular_numero_bebes(
+                        progenitor_a["categoria"],
+                        progenitor_b["categoria"],
                         progenitor_gestante["categoria"],
-                        progenitor_a["raza"],
-                        progenitor_b["raza"],
                         rng,
                         probabilidades=probabilidades_admin
                     )
@@ -354,9 +357,9 @@ def mostrar_interfaz():
         if resultado["concebido"]:
             if not admin_activo:
                 cantidad, identicos = calcular_numero_bebes(
+                    progenitor_a["categoria"],
+                    progenitor_b["categoria"],
                     progenitor_gestante["categoria"],
-                    progenitor_a["raza"],
-                    progenitor_b["raza"],
                     rng
                 )
 
