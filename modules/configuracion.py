@@ -30,9 +30,6 @@ DESCRIPCIONES_FERAL = {
         "Criaturas semejantes a conejos y liebres, "
         "generalmente con camadas numerosas."
     ),
-    "Otros mamíferos": (
-        "Mamíferos que no pertenecen a las categorías anteriores."
-    ),
     "Aves": (
         "Criaturas ovíparas con características reproductivas "
         "semejantes a las aves."
@@ -40,6 +37,9 @@ DESCRIPCIONES_FERAL = {
     "Reptiles": (
         "Criaturas ovíparas con características reproductivas "
         "semejantes a los reptiles."
+    ),
+    "Otros mamíferos": (
+        "Mamíferos que no pertenecen a las categorías anteriores."
     )
 }
 
