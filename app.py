@@ -1,15 +1,17 @@
 
 import streamlit as st
+import streamlit.components.v1 as components
 import random
 import math
-import pandas as pd
+import html
+
 
 # =====================================================
 # 1. CONFIGURACIÓN
 # =====================================================
 
 st.set_page_config(
-    page_title="OC Reproductive Simulator",
+    page_title="OC Some Simulator",
     page_icon="🧬",
     layout="wide"
 )
@@ -23,6 +25,7 @@ MESES = [
     "Septiembre", "Octubre", "Noviembre",
     "Diciembre"
 ]
+
 
 # =====================================================
 # 2. RAZAS POR CATEGORÍA
@@ -52,6 +55,7 @@ MODIFICADORES_CATEGORIA = {
     "Linaje de ultratumba": 0.50,
     "Linaje marino": 1.00
 }
+
 
 # =====================================================
 # 3. HABILIDADES RACIALES
@@ -142,14 +146,13 @@ HABILIDADES = {
     ]
 }
 
+
 # =====================================================
 # 4. FERTILIDAD HUMANA POR EDAD
 # =====================================================
 
 def fertilidad_humana(edad):
-
     edades = [18, 20, 25, 30, 35, 40, 45, 48, 50]
-
     probabilidades = [
         0.22, 0.22, 0.20, 0.20,
         0.12, 0.04, 0.01, 0.002, 0.0
@@ -162,9 +165,7 @@ def fertilidad_humana(edad):
         return probabilidades[-1]
 
     for i in range(len(edades) - 1):
-
         if edades[i] <= edad <= edades[i + 1]:
-
             proporcion = (
                 (edad - edades[i]) /
                 (edades[i + 1] - edades[i])
@@ -184,33 +185,23 @@ def fertilidad_humana(edad):
 # =====================================================
 
 def obtener_oportunidades(categoria, meses, mes_inicio):
-
     oportunidades = []
 
     for i in range(meses):
-
-        mes_calendario = (
-            (mes_inicio - 1 + i) % 12
-        ) + 1
+        mes_calendario = ((mes_inicio - 1 + i) % 12) + 1
 
         if categoria == "Linaje humanoide":
-            # Un ciclo mensual.
             oportunidades.append(i + 1)
 
         elif categoria == "Linaje feral":
-            # Temporada principal de celo en invierno.
-            # Enero representa la oportunidad anual.
             if mes_calendario == 1:
                 oportunidades.append(i + 1)
 
         elif categoria == "Linaje de ultratumba":
-            # Un ciclo cada tres meses.
             if (i + 1) % 3 == 0:
                 oportunidades.append(i + 1)
 
         elif categoria == "Linaje marino":
-            # Temporada reproductiva anual ficticia.
-            # Junio representa el mes de referencia.
             if mes_calendario == 6:
                 oportunidades.append(i + 1)
 
@@ -218,7 +209,6 @@ def obtener_oportunidades(categoria, meses, mes_inicio):
 
 
 def probabilidad_base(categoria, edad):
-
     if categoria == "Linaje humanoide":
         return fertilidad_humana(edad)
 
@@ -229,7 +219,6 @@ def probabilidad_base(categoria, edad):
         return 0.06
 
     if categoria == "Linaje marino":
-        # Perfil narrativo inspirado en cetáceos.
         return 0.30
 
     return 0.0
@@ -240,7 +229,6 @@ def probabilidad_base(categoria, edad):
 # =====================================================
 
 def calcular_efecto(tipo, rng):
-
     if tipo == "Efecto arcano":
         return rng.uniform(1.30, 1.50)
 
@@ -263,29 +251,20 @@ def calcular_concepcion(
     efecto,
     rng
 ):
-
     oportunidades = obtener_oportunidades(
         categoria_gestante,
         meses_intento,
         mes_inicio
     )
 
-    modificador_a = MODIFICADORES_CATEGORIA[
-        categoria_gestante
-    ]
-
-    modificador_b = MODIFICADORES_CATEGORIA[
-        categoria_otro
-    ]
+    modificador_a = MODIFICADORES_CATEGORIA[categoria_gestante]
+    modificador_b = MODIFICADORES_CATEGORIA[categoria_otro]
 
     modificador_pareja = math.sqrt(
         modificador_a * modificador_b
     )
 
-    multiplicador_efecto = calcular_efecto(
-        efecto,
-        rng
-    )
+    multiplicador_efecto = calcular_efecto(efecto, rng)
 
     probabilidad = probabilidad_base(
         categoria_gestante,
@@ -294,13 +273,10 @@ def calcular_concepcion(
 
     probabilidad *= modificador_pareja
     probabilidad *= multiplicador_efecto
-
     probabilidad = min(probabilidad, 0.95)
 
     for mes in oportunidades:
-
         if rng.random() < probabilidad:
-
             mes_calendario = (
                 (mes_inicio - 1 + mes - 1) % 12
             ) + 1
@@ -328,18 +304,9 @@ def calcular_concepcion(
 # 8. NÚMERO DE BEBÉS
 # =====================================================
 
-def calcular_numero_bebes(
-    categoria,
-    raza_a,
-    raza_b,
-    rng
-):
-
-    # Pareja de dos lobos:
-    # 20% un cachorro, 45% dos, 35% tres.
+def calcular_numero_bebes(categoria, raza_a, raza_b, rng):
 
     if raza_a == "Lobo" and raza_b == "Lobo":
-
         cantidad = rng.choices(
             [1, 2, 3],
             weights=[20, 45, 35],
@@ -347,15 +314,12 @@ def calcular_numero_bebes(
         )[0]
 
         identicos = (
-            cantidad == 2 and
-            rng.random() < 0.20
+            cantidad == 2 and rng.random() < 0.20
         )
 
         return cantidad, identicos
 
-    # Otras parejas ferales.
     if categoria == "Linaje feral":
-
         cantidad = rng.choices(
             [1, 2, 3],
             weights=[55, 30, 15],
@@ -363,15 +327,12 @@ def calcular_numero_bebes(
         )[0]
 
         identicos = (
-            cantidad == 2 and
-            rng.random() < 0.20
+            cantidad == 2 and rng.random() < 0.20
         )
 
         return cantidad, identicos
 
-    # Mamíferos marinos: normalmente una sola cría.
     if categoria == "Linaje marino":
-
         cantidad = rng.choices(
             [1, 2, 3],
             weights=[99.5, 0.45, 0.05],
@@ -379,13 +340,11 @@ def calcular_numero_bebes(
         )[0]
 
         identicos = (
-            cantidad == 2 and
-            rng.random() < 0.20
+            cantidad == 2 and rng.random() < 0.20
         )
 
         return cantidad, identicos
 
-    # Perfil humanoide y ultratumba.
     cantidad = rng.choices(
         [1, 2, 3],
         weights=[98.4, 1.5, 0.1],
@@ -393,8 +352,7 @@ def calcular_numero_bebes(
     )[0]
 
     identicos = (
-        cantidad == 2 and
-        rng.random() < 0.20
+        cantidad == 2 and rng.random() < 0.20
     )
 
     return cantidad, identicos
@@ -410,12 +368,10 @@ def calcular_composicion(
     efecto,
     raza_favorecida
 ):
-
     if raza_a == raza_b:
         return {raza_a: 100.0}
 
     if efecto == "Efecto de linaje":
-
         if raza_favorecida == raza_a:
             return {
                 raza_a: 90.0,
@@ -434,7 +390,6 @@ def calcular_composicion(
 
 
 def elegir_raza_principal(composicion, rng):
-
     razas = list(composicion.keys())
     pesos = list(composicion.values())
 
@@ -449,12 +404,7 @@ def elegir_raza_principal(composicion, rng):
 # 10. HERENCIA DE HABILIDADES
 # =====================================================
 
-def heredar_habilidades(
-    raza_principal,
-    composicion,
-    rng
-):
-
+def heredar_habilidades(raza_principal, composicion, rng):
     habilidades_principales = HABILIDADES.get(
         raza_principal,
         ["Rasgos por definir"]
@@ -468,7 +418,6 @@ def heredar_habilidades(
     ]
 
     for raza_secundaria in otras_razas:
-
         porcentaje = composicion[raza_secundaria]
 
         habilidades_secundarias = HABILIDADES.get(
@@ -480,7 +429,6 @@ def heredar_habilidades(
             continue
 
         if porcentaje >= 40:
-
             cantidad = min(
                 len(habilidades_secundarias),
                 rng.randint(1, 2)
@@ -493,13 +441,10 @@ def heredar_habilidades(
                 )
             )
 
-        else:
-
-            if rng.random() < 0.25:
-
-                heredadas.append(
-                    rng.choice(habilidades_secundarias)
-                )
+        elif rng.random() < 0.25:
+            heredadas.append(
+                rng.choice(habilidades_secundarias)
+            )
 
     return list(dict.fromkeys(heredadas))
 
@@ -515,7 +460,6 @@ def generar_bebe(
     raza_favorecida,
     rng
 ):
-
     sexo = rng.choices(
         ["Niño", "Niña"],
         weights=[51.2, 48.8],
@@ -557,11 +501,9 @@ def generar_hermanos(
     raza_favorecida,
     rng
 ):
-
     bebes = []
 
     if cantidad == 2 and identicos:
-
         primero = generar_bebe(
             raza_a,
             raza_b,
@@ -580,9 +522,7 @@ def generar_hermanos(
         bebes = [primero, segundo]
 
     else:
-
         for _ in range(cantidad):
-
             bebes.append(
                 generar_bebe(
                     raza_a,
@@ -597,13 +537,316 @@ def generar_hermanos(
 
 
 # =====================================================
-# 12. MOSTRAR RESULTADOS
+# 12. TARJETA COMPARTIBLE
+# =====================================================
+
+def mostrar_tarjeta_compartible(registro):
+
+    nombre_a = html.escape(
+        registro["progenitor_a"]["nombre"]
+    )
+    nombre_b = html.escape(
+        registro["progenitor_b"]["nombre"]
+    )
+
+    if not registro["concebido"]:
+        contenido = """
+        <div class="mensaje">
+            <h2>¡Todavía no hay noticias!</h2>
+            <p>La cigüeña aún no ha llegado...</p>
+            <p>¡Quizá la próxima temporada tengamos novedades!</p>
+        </div>
+        """
+        titulo = "Resultado del intento"
+
+    else:
+        bebes_html = ""
+
+        for i, bebe in enumerate(registro["bebes"], start=1):
+
+            composicion = "".join(
+                f'<p class="detalle">{html.escape(raza)}: '
+                f'{porcentaje:.0f}%</p>'
+                for raza, porcentaje in bebe["composicion"].items()
+            )
+
+            habilidades = "".join(
+                f'<li>{html.escape(habilidad)}</li>'
+                for habilidad in bebe["habilidades"]
+            )
+
+            bebes_html += f"""
+            <div class="bebe">
+                <h3>Bebé #{i}</h3>
+                <div class="sexo">{html.escape(bebe["sexo"])}</div>
+                <p class="raza">{html.escape(bebe["raza"])}</p>
+
+                <div class="composicion">
+                    <strong>Composición de linaje</strong>
+                    {composicion}
+                </div>
+
+                <div class="habilidades">
+                    <strong>Habilidades heredadas</strong>
+                    <ul>{habilidades}</ul>
+                </div>
+            </div>
+            """
+
+        cantidad = len(registro["bebes"])
+
+        frase = (
+            "¡La familia ha crecido!"
+            if cantidad > 1
+            else "¡Un nuevo integrante ha llegado!"
+        )
+
+        tipo_nacimiento = ""
+
+        if registro.get("identicos"):
+            tipo_nacimiento = "<p>¡Gemelos idénticos!</p>"
+        elif cantidad == 2:
+            tipo_nacimiento = "<p>¡Mellizos!</p>"
+
+        contenido = f"""
+        <h2>¡Felicidades!</h2>
+        <h1>{nombre_a} y {nombre_b}</h1>
+
+        <div class="anuncio">
+            ¡Han tenido {cantidad}
+            {"bebés" if cantidad > 1 else "bebé"}!
+        </div>
+
+        <p>{frase}</p>
+        {tipo_nacimiento}
+
+        <div class="bebes">
+            {bebes_html}
+        </div>
+
+        <p class="mes">
+            Mes de concepción:
+            {MESES[registro["mes_calendario"] - 1]}
+        </p>
+        """
+
+        titulo = "¡Anuncio de nacimiento!"
+
+    tarjeta = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="UTF-8">
+
+    <style>
+        body {{
+            font-family: Arial, sans-serif;
+            background: #fff8fb;
+            margin: 0;
+            padding: 15px;
+            color: #713b55;
+        }}
+
+        .tarjeta {{
+            max-width: 650px;
+            margin: auto;
+            padding: 28px;
+            background: #f8e9ef;
+            border: 2px solid #e5bfd0;
+            border-radius: 22px;
+            text-align: center;
+        }}
+
+        h1 {{
+            font-size: 28px;
+            margin: 10px 0;
+        }}
+
+        h2 {{
+            color: #9b496b;
+            font-size: 25px;
+        }}
+
+        .anuncio {{
+            font-size: 26px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #9b496b;
+        }}
+
+        .bebes {{
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }}
+
+        .bebe {{
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }}
+
+        .bebe h3 {{
+            text-align: center;
+            color: #9b496b;
+        }}
+
+        .sexo {{
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+        }}
+
+        .raza {{
+            text-align: center;
+            font-weight: bold;
+        }}
+
+        .detalle {{
+            margin: 5px 0;
+        }}
+
+        .habilidades ul {{
+            padding-left: 20px;
+        }}
+
+        .mes {{
+            margin-top: 25px;
+            font-weight: bold;
+        }}
+
+        .mensaje {{
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+        }}
+
+        .pie {{
+            margin-top: 25px;
+            font-size: 12px;
+            color: #9b496b;
+        }}
+
+        .acciones {{
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }}
+
+        button {{
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            background: #9b496b;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+        }}
+
+        @media (max-width: 480px) {{
+            .bebes {{
+                grid-template-columns: 1fr;
+            }}
+        }}
+
+        @media print {{
+            body {{
+                background: white;
+                padding: 0;
+            }}
+
+            .tarjeta {{
+                border: 2px solid #e5bfd0;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }}
+
+            .acciones {{
+                display: none;
+            }}
+        }}
+    </style>
+    </head>
+
+    <body>
+
+    <div class="tarjeta" id="tarjeta">
+        <h2>{titulo}</h2>
+        {contenido}
+
+        <div class="pie">
+            OC Reproductive Simulator<br>
+            Registro de descendencia
+        </div>
+    </div>
+
+    <div class="acciones">
+        <button onclick="compartir()">
+            Compartir resultado
+        </button>
+
+        <button onclick="window.print()">
+            Imprimir / Guardar PDF
+        </button>
+    </div>
+
+    <script>
+        async function compartir() {{
+            const texto = document.getElementById("tarjeta").innerText;
+
+            if (navigator.share) {{
+                try {{
+                    await navigator.share({{
+                        title: "Resultado de reproducción",
+                        text: texto
+                    }});
+                }} catch (error) {{
+                    if (error.name !== "AbortError") {{
+                        copiar(texto);
+                    }}
+                }}
+            }} else {{
+                copiar(texto);
+            }}
+        }}
+
+        async function copiar(texto) {{
+            try {{
+                await navigator.clipboard.writeText(texto);
+                alert("¡Resultado copiado! Ya puedes compartirlo.");
+            }} catch (error) {{
+                alert("No fue posible copiar automáticamente el resultado.");
+            }}
+        }}
+    </script>
+
+    </body>
+    </html>
+    """
+
+    st.subheader("Tarjeta de resultado")
+
+    altura = 900 if registro["concebido"] else 430
+
+    components.html(
+        tarjeta,
+        height=altura,
+        scrolling=True
+    )
+
+
+# =====================================================
+# 13. MOSTRAR RESULTADOS
 # =====================================================
 
 def mostrar_resultado(registro):
 
     if not registro["concebido"]:
-
         st.error("No ocurrió la concepción.")
 
         st.write(
@@ -625,6 +868,7 @@ def mostrar_resultado(registro):
             "No hubo embarazo durante el período seleccionado."
         )
 
+        mostrar_tarjeta_compartible(registro)
         return
 
     st.success("¡Ocurrió la concepción!")
@@ -657,13 +901,11 @@ def mostrar_resultado(registro):
     )
 
     st.write(
-        f"Mes transcurrido desde el inicio: "
-        f"{registro['mes']}."
+        f"Mes transcurrido desde el inicio: {registro['mes']}."
     )
 
     st.write(
-        f"Multiplicador del efecto: "
-        f"×{registro['multiplicador']:.2f}"
+        f"Multiplicador del efecto: ×{registro['multiplicador']:.2f}"
     )
 
     if registro["identicos"]:
@@ -676,31 +918,28 @@ def mostrar_resultado(registro):
     st.subheader("Descendencia")
 
     for i, bebe in enumerate(registro["bebes"], start=1):
-
         with st.expander(
             f"Bebé {i}: {bebe['sexo']} — {bebe['raza']}",
             expanded=True
         ):
-
             st.write(f"**Sexo:** {bebe['sexo']}")
             st.write(f"**Raza principal:** {bebe['raza']}")
 
             st.markdown("**Composición de linaje:**")
 
             for raza, porcentaje in bebe["composicion"].items():
-
-                st.write(
-                    f"- {raza}: {porcentaje:.0f}%"
-                )
+                st.write(f"- {raza}: {porcentaje:.0f}%")
 
             st.markdown("**Habilidades heredadas:**")
 
             for habilidad in bebe["habilidades"]:
                 st.write(f"- {habilidad}")
 
+    mostrar_tarjeta_compartible(registro)
+
 
 # =====================================================
-# 13. INTERFAZ DE PROGENITORES
+# 14. INTERFAZ DE PROGENITORES
 # =====================================================
 
 st.header("1. Configuración de progenitores")
@@ -709,9 +948,7 @@ col_a, col_b = st.columns(2)
 
 
 def crear_progenitor(columna, letra):
-
     with columna:
-
         st.subheader(f"Progenitor {letra}")
 
         nombre = st.text_input(
@@ -734,9 +971,7 @@ def crear_progenitor(columna, letra):
             key=f"categoria_{letra}"
         )
 
-        razas_disponibles = RAZAS_POR_CATEGORIA[
-            categoria
-        ]
+        razas_disponibles = RAZAS_POR_CATEGORIA[categoria]
 
         raza = st.selectbox(
             "Raza",
@@ -745,7 +980,6 @@ def crear_progenitor(columna, letra):
         )
 
         if raza == "Otra":
-
             raza_personalizada = st.text_input(
                 "Nombre de la raza personalizada",
                 key=f"otra_{letra}"
@@ -767,8 +1001,9 @@ progenitor_b = crear_progenitor(col_b, "B")
 
 st.divider()
 
+
 # =====================================================
-# 14. CONFIGURACIÓN REPRODUCTIVA
+# 15. CONFIGURACIÓN REPRODUCTIVA
 # =====================================================
 
 st.header("2. Configuración reproductiva")
@@ -780,15 +1015,11 @@ gestante = st.radio(
 )
 
 if gestante == "Progenitor A":
-
     progenitor_gestante = progenitor_a
     otro_progenitor = progenitor_b
-
 else:
-
     progenitor_gestante = progenitor_b
     otro_progenitor = progenitor_a
-
 
 meses_intento = st.slider(
     "Meses intentando concebir",
@@ -812,8 +1043,9 @@ st.caption(
 
 st.divider()
 
+
 # =====================================================
-# 15. EFECTOS ESPECIALES
+# 16. EFECTOS ESPECIALES
 # =====================================================
 
 st.header("3. Efectos especiales")
@@ -830,14 +1062,12 @@ efecto = st.selectbox(
 raza_favorecida = None
 
 if efecto == "Efecto arcano":
-
     st.info(
         "Multiplica la probabilidad de concepción "
         "entre ×1.30 y ×1.50. No modifica la herencia racial."
     )
 
 elif efecto == "Efecto de linaje":
-
     st.info(
         "Multiplica la probabilidad de concepción "
         "entre ×2.00 y ×2.50 y favorece un linaje "
@@ -866,8 +1096,9 @@ st.caption(
     "una simulación con los mismos parámetros."
 )
 
+
 # =====================================================
-# 16. EJECUTAR SIMULACIÓN
+# 17. EJECUTAR SIMULACIÓN
 # =====================================================
 
 st.header("4. Simulación")
@@ -877,7 +1108,6 @@ if st.button(
     type="primary",
     use_container_width=True
 ):
-
     rng = random.Random(
         None if semilla == 0 else int(semilla)
     )
@@ -910,7 +1140,6 @@ if st.button(
     }
 
     if resultado["concebido"]:
-
         cantidad, identicos = calcular_numero_bebes(
             progenitor_gestante["categoria"],
             progenitor_a["raza"],
@@ -934,9 +1163,7 @@ if st.button(
     if "historial" not in st.session_state:
         st.session_state.historial = []
 
-    registro["numero"] = len(
-        st.session_state.historial
-    ) + 1
+    registro["numero"] = len(st.session_state.historial) + 1
 
     st.session_state.historial.append(registro)
 
@@ -946,7 +1173,7 @@ if st.button(
 
 
 # =====================================================
-# 17. HISTORIAL INTERACTIVO
+# 18. HISTORIAL INTERACTIVO
 # =====================================================
 
 st.divider()
@@ -958,11 +1185,9 @@ if "historial" not in st.session_state:
 historial = st.session_state.historial
 
 if historial:
-
     indices = list(range(len(historial)))
 
     def etiqueta_historial(indice):
-
         r = historial[indice]
 
         nombre_a = r["progenitor_a"]["nombre"]
@@ -1034,7 +1259,6 @@ if historial:
     mostrar_resultado(registro)
 
     if st.button("Borrar todo el historial"):
-
         st.session_state.historial = []
 
         if "registro_seleccionado" in st.session_state:
@@ -1043,7 +1267,6 @@ if historial:
         st.rerun()
 
 else:
-
     st.caption(
         "Todavía no hay simulaciones guardadas. "
         "Los resultados aparecerán aquí."
@@ -1051,7 +1274,7 @@ else:
 
 
 # =====================================================
-# 18. NOTAS ESTADÍSTICAS
+# 19. NOTAS ESTADÍSTICAS
 # =====================================================
 
 with st.expander("Notas sobre las probabilidades"):
