@@ -1,3 +1,4 @@
+
 import streamlit as st
 
 from modules.configuracion import MESES
@@ -6,14 +7,14 @@ from modules.apariencia import obtener_colores_tema
 
 
 def mostrar_aviso_concepcion():
-    """Muestra un aviso de concepción adaptado a la paleta."""
+    """Muestra el aviso de concepción con un solo borde."""
 
     colores = obtener_colores_tema()
 
     st.markdown(
         f"""
         <div style="
-            background-color: {colores['superficie_secundaria']};
+            background: {colores['superficie_selector']};
             color: {colores['texto']};
             border: 1px solid {colores['borde']};
             border-left: 5px solid {colores['principal']};
@@ -80,10 +81,7 @@ def mostrar_resultado(registro):
     )
 
     if registro.get("modo_manual"):
-        col3.metric(
-            "Tipo de simulación",
-            "Manual"
-        )
+        col3.metric("Tipo de simulación", "Manual")
     else:
         col3.metric(
             "Probabilidad por oportunidad",
@@ -91,9 +89,7 @@ def mostrar_resultado(registro):
         )
 
     if registro.get("modo_manual"):
-        st.info(
-            "Este resultado fue configurado manualmente."
-        )
+        st.info("Este resultado fue configurado manualmente.")
     else:
         st.write(
             f"**Mes en que comenzaron los intentos:** "
@@ -112,13 +108,9 @@ def mostrar_resultado(registro):
 
     if not es_huevos:
         if registro.get("identicos"):
-            st.info(
-                "Se generó un par de gemelos idénticos."
-            )
+            st.info("Se generó un par de gemelos idénticos.")
         elif cantidad == 2:
-            st.info(
-                "Se generaron mellizos."
-            )
+            st.info("Se generaron mellizos.")
 
     st.divider()
 
@@ -133,39 +125,25 @@ def mostrar_resultado(registro):
             f"{etiqueta} {i}: {bebe['sexo']} — {bebe['raza']}",
             expanded=True
         ):
-            st.write(
-                f"**Sexo:** {bebe['sexo']}"
-            )
+            st.write(f"**Sexo:** {bebe['sexo']}")
 
-            st.write(
-                f"**Raza principal:** {bebe['raza']}"
-            )
+            st.write(f"**Raza principal:** {bebe['raza']}")
 
-            st.markdown(
-                "**Composición genética de linajes:**"
-            )
+            st.markdown("**Composición genética de linajes:**")
 
             for linaje, porcentaje in bebe.get(
                 "composicion_linajes", {}
             ).items():
-                st.write(
-                    f"- {linaje}: {porcentaje:.2f}%"
-                )
+                st.write(f"- {linaje}: {porcentaje:.2f}%")
 
-            st.markdown(
-                "**Composición genética de razas:**"
-            )
+            st.markdown("**Composición genética de razas:**")
 
             for raza, porcentaje in bebe.get(
                 "composicion", {}
             ).items():
-                st.write(
-                    f"- {raza}: {porcentaje:.2f}%"
-                )
+                st.write(f"- {raza}: {porcentaje:.2f}%")
 
-            st.markdown(
-                "**Habilidades heredadas:**"
-            )
+            st.markdown("**Habilidades heredadas:**")
 
             for habilidad in bebe["habilidades"]:
                 st.write(f"- {habilidad}")
@@ -211,11 +189,7 @@ def mostrar_historial():
         else:
             resumen = "Sin concepción"
 
-        modo = (
-            "Admin"
-            if registro.get("modo_manual")
-            else "Normal"
-        )
+        modo = "Admin" if registro.get("modo_manual") else "Normal"
 
         return (
             f"Simulación {indice + 1} | "
@@ -257,38 +231,28 @@ def mostrar_historial():
         f"({progenitor_a['raza']})"
     )
 
-    st.write(
-        f"**Linaje A:** {progenitor_a['categoria']}"
-    )
+    st.write(f"**Linaje A:** {progenitor_a['categoria']}")
 
     if progenitor_a.get("categoria") == "Linaje mixto":
         for linaje, porcentaje in progenitor_a.get(
             "composicion_linajes", {}
         ).items():
-            st.write(
-                f"- {linaje}: {porcentaje:.2f}%"
-            )
+            st.write(f"- {linaje}: {porcentaje:.2f}%")
 
     st.write(
         f"**Progenitor B:** {progenitor_b['nombre']} "
         f"({progenitor_b['raza']})"
     )
 
-    st.write(
-        f"**Linaje B:** {progenitor_b['categoria']}"
-    )
+    st.write(f"**Linaje B:** {progenitor_b['categoria']}")
 
     if progenitor_b.get("categoria") == "Linaje mixto":
         for linaje, porcentaje in progenitor_b.get(
             "composicion_linajes", {}
         ).items():
-            st.write(
-                f"- {linaje}: {porcentaje:.2f}%"
-            )
+            st.write(f"- {linaje}: {porcentaje:.2f}%")
 
-    st.write(
-        f"**Progenitor gestante:** {registro['gestante']}"
-    )
+    st.write(f"**Progenitor gestante:** {registro['gestante']}")
 
     tipo = (
         "Manual (Admin)"
