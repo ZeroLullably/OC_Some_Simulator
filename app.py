@@ -5,30 +5,27 @@ import random
 import math
 import html
 
-
 # =====================================================
 # 1. CONFIGURACIÓN
 # =====================================================
 
 st.set_page_config(
-    page_title="OC Some Simulator",
+    page_title="OC some simulator",
     page_icon="🧬",
     layout="wide"
 )
 
-st.title("OC Reproductive Simulator")
+st.title("OC some simulator")
 st.caption("Concepción, descendencia y herencia fantástica")
 
 MESES = [
     "Enero", "Febrero", "Marzo", "Abril",
     "Mayo", "Junio", "Julio", "Agosto",
-    "Septiembre", "Octubre", "Noviembre",
-    "Diciembre"
+    "Septiembre", "Octubre", "Noviembre", "Diciembre"
 ]
 
-
 # =====================================================
-# 2. RAZAS POR CATEGORÍA
+# 2. RAZAS Y CATEGORÍAS
 # =====================================================
 
 RAZAS_POR_CATEGORIA = {
@@ -55,7 +52,6 @@ MODIFICADORES_CATEGORIA = {
     "Linaje de ultratumba": 0.50,
     "Linaje marino": 1.00
 }
-
 
 # =====================================================
 # 3. HABILIDADES RACIALES
@@ -145,7 +141,6 @@ HABILIDADES = {
         "Rasgos personalizados por definir"
     ]
 }
-
 
 # =====================================================
 # 4. FERTILIDAD HUMANA POR EDAD
@@ -313,10 +308,7 @@ def calcular_numero_bebes(categoria, raza_a, raza_b, rng):
             k=1
         )[0]
 
-        identicos = (
-            cantidad == 2 and rng.random() < 0.20
-        )
-
+        identicos = cantidad == 2 and rng.random() < 0.20
         return cantidad, identicos
 
     if categoria == "Linaje feral":
@@ -326,10 +318,7 @@ def calcular_numero_bebes(categoria, raza_a, raza_b, rng):
             k=1
         )[0]
 
-        identicos = (
-            cantidad == 2 and rng.random() < 0.20
-        )
-
+        identicos = cantidad == 2 and rng.random() < 0.20
         return cantidad, identicos
 
     if categoria == "Linaje marino":
@@ -339,10 +328,7 @@ def calcular_numero_bebes(categoria, raza_a, raza_b, rng):
             k=1
         )[0]
 
-        identicos = (
-            cantidad == 2 and rng.random() < 0.20
-        )
-
+        identicos = cantidad == 2 and rng.random() < 0.20
         return cantidad, identicos
 
     cantidad = rng.choices(
@@ -351,10 +337,7 @@ def calcular_numero_bebes(categoria, raza_a, raza_b, rng):
         k=1
     )[0]
 
-    identicos = (
-        cantidad == 2 and rng.random() < 0.20
-    )
-
+    identicos = cantidad == 2 and rng.random() < 0.20
     return cantidad, identicos
 
 
@@ -405,6 +388,7 @@ def elegir_raza_principal(composicion, rng):
 # =====================================================
 
 def heredar_habilidades(raza_principal, composicion, rng):
+
     habilidades_principales = HABILIDADES.get(
         raza_principal,
         ["Rasgos por definir"]
@@ -435,10 +419,7 @@ def heredar_habilidades(raza_principal, composicion, rng):
             )
 
             heredadas.extend(
-                rng.sample(
-                    habilidades_secundarias,
-                    cantidad
-                )
+                rng.sample(habilidades_secundarias, cantidad)
             )
 
         elif rng.random() < 0.25:
@@ -501,8 +482,6 @@ def generar_hermanos(
     raza_favorecida,
     rng
 ):
-    bebes = []
-
     if cantidad == 2 and identicos:
         primero = generar_bebe(
             raza_a,
@@ -519,319 +498,399 @@ def generar_hermanos(
             "habilidades": list(primero["habilidades"])
         }
 
-        bebes = [primero, segundo]
+        return [primero, segundo]
 
-    else:
-        for _ in range(cantidad):
-            bebes.append(
-                generar_bebe(
-                    raza_a,
-                    raza_b,
-                    efecto,
-                    raza_favorecida,
-                    rng
-                )
-            )
-
-    return bebes
+    return [
+        generar_bebe(
+            raza_a,
+            raza_b,
+            efecto,
+            raza_favorecida,
+            rng
+        )
+        for _ in range(cantidad)
+    ]
 
 
 # =====================================================
-# 12. TARJETA COMPARTIBLE
+# 12. TARJETA DE NACIMIENTO COMPARTIBLE
 # =====================================================
+
+def escapar(valor):
+    return html.escape(str(valor))
+
 
 def mostrar_tarjeta_compartible(registro):
 
-    nombre_a = html.escape(
-        registro["progenitor_a"]["nombre"]
-    )
-    nombre_b = html.escape(
-        registro["progenitor_b"]["nombre"]
-    )
+    nombre_a = escapar(registro["progenitor_a"]["nombre"])
+    nombre_b = escapar(registro["progenitor_b"]["nombre"])
 
     if not registro["concebido"]:
         contenido = """
         <div class="mensaje">
-            <h2>¡Todavía no hay noticias!</h2>
-            <p>La cigüeña aún no ha llegado...</p>
-            <p>¡Quizá la próxima temporada tengamos novedades!</p>
+            <h2>¡Aún no hay anuncio de nacimiento!</h2>
+            <p>No hubo concepción durante el período seleccionado.</p>
         </div>
         """
-        titulo = "Resultado del intento"
+        altura = 430
 
     else:
-        bebes_html = ""
+        cantidad = len(registro["bebes"])
+
+        tarjetas_bebes = ""
 
         for i, bebe in enumerate(registro["bebes"], start=1):
 
-            composicion = "".join(
-                f'<p class="detalle">{html.escape(raza)}: '
-                f'{porcentaje:.0f}%</p>'
-                for raza, porcentaje in bebe["composicion"].items()
-            )
+            composicion_html = ""
 
-            habilidades = "".join(
-                f'<li>{html.escape(habilidad)}</li>'
+            for raza, porcentaje in bebe["composicion"].items():
+                composicion_html += (
+                    f"<div>{escapar(raza)}: {porcentaje:.0f}%</div>"
+                )
+
+            habilidades_html = "".join(
+                f"<li>{escapar(habilidad)}</li>"
                 for habilidad in bebe["habilidades"]
             )
 
-            bebes_html += f"""
+            tarjetas_bebes += f"""
             <div class="bebe">
                 <h3>Bebé #{i}</h3>
-                <div class="sexo">{html.escape(bebe["sexo"])}</div>
-                <p class="raza">{html.escape(bebe["raza"])}</p>
+                <h2>{escapar(bebe["sexo"])}</h2>
+                <h3 class="raza">{escapar(bebe["raza"])}</h3>
 
-                <div class="composicion">
+                <div class="detalle">
                     <strong>Composición de linaje</strong>
-                    {composicion}
-                </div>
+                    {composicion_html}
 
-                <div class="habilidades">
                     <strong>Habilidades heredadas</strong>
-                    <ul>{habilidades}</ul>
+                    <ul>{habilidades_html}</ul>
                 </div>
             </div>
             """
 
-        cantidad = len(registro["bebes"])
+        if registro["identicos"]:
+            tipo_nacimiento = "Gemelos idénticos"
+        elif cantidad == 2:
+            tipo_nacimiento = "Mellizos"
+        else:
+            tipo_nacimiento = ""
 
-        frase = (
-            "¡La familia ha crecido!"
-            if cantidad > 1
-            else "¡Un nuevo integrante ha llegado!"
+        extra = (
+            f'<p class="tipo">{tipo_nacimiento}</p>'
+            if tipo_nacimiento else ""
         )
 
-        tipo_nacimiento = ""
-
-        if registro.get("identicos"):
-            tipo_nacimiento = "<p>¡Gemelos idénticos!</p>"
-        elif cantidad == 2:
-            tipo_nacimiento = "<p>¡Mellizos!</p>"
+        mes = MESES[registro["mes_calendario"] - 1]
 
         contenido = f"""
-        <h2>¡Felicidades!</h2>
-        <h1>{nombre_a} y {nombre_b}</h1>
+        <h1>¡Anuncio de nacimiento!</h1>
+        <h2 class="felicidades">¡Felicidades!</h2>
 
-        <div class="anuncio">
-            ¡Han tenido {cantidad}
-            {"bebés" if cantidad > 1 else "bebé"}!
-        </div>
+        <h1 class="padres">{nombre_a} y {nombre_b}</h1>
 
-        <p>{frase}</p>
-        {tipo_nacimiento}
+        <h2 class="anuncio">¡Han tenido {cantidad} bebé{"s" if cantidad != 1 else ""}!</h2>
+
+        <p class="subtitulo">¡Un nuevo integrante ha llegado!</p>
+
+        {extra}
 
         <div class="bebes">
-            {bebes_html}
+            {tarjetas_bebes}
         </div>
 
-        <p class="mes">
-            Mes de concepción:
-            {MESES[registro["mes_calendario"] - 1]}
-        </p>
+        <h3 class="mes">Mes de concepción: {mes}</h3>
         """
 
-        titulo = "¡Anuncio de nacimiento!"
+        altura = max(900, 650 + cantidad * 390)
 
     tarjeta = f"""
     <!DOCTYPE html>
-    <html>
+    <html lang="es">
     <head>
-    <meta charset="UTF-8">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <style>
-        body {{
-            font-family: Arial, sans-serif;
-            background: #fff8fb;
-            margin: 0;
-            padding: 15px;
-            color: #713b55;
-        }}
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
-        .tarjeta {{
-            max-width: 650px;
-            margin: auto;
-            padding: 28px;
-            background: #f8e9ef;
-            border: 2px solid #e5bfd0;
-            border-radius: 22px;
-            text-align: center;
-        }}
-
-        h1 {{
-            font-size: 28px;
-            margin: 10px 0;
-        }}
-
-        h2 {{
-            color: #9b496b;
-            font-size: 25px;
-        }}
-
-        .anuncio {{
-            font-size: 26px;
-            font-weight: bold;
-            margin: 20px 0;
-            color: #9b496b;
-        }}
-
-        .bebes {{
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-            margin-top: 20px;
-        }}
-
-        .bebe {{
-            background: white;
-            border-radius: 15px;
-            padding: 15px;
-            text-align: left;
-            overflow-wrap: anywhere;
-        }}
-
-        .bebe h3 {{
-            text-align: center;
-            color: #9b496b;
-        }}
-
-        .sexo {{
-            text-align: center;
-            font-size: 22px;
-            font-weight: bold;
-        }}
-
-        .raza {{
-            text-align: center;
-            font-weight: bold;
-        }}
-
-        .detalle {{
-            margin: 5px 0;
-        }}
-
-        .habilidades ul {{
-            padding-left: 20px;
-        }}
-
-        .mes {{
-            margin-top: 25px;
-            font-weight: bold;
-        }}
-
-        .mensaje {{
-            padding: 25px;
-            background: white;
-            border-radius: 15px;
-        }}
-
-        .pie {{
-            margin-top: 25px;
-            font-size: 12px;
-            color: #9b496b;
-        }}
-
-        .acciones {{
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }}
-
-        button {{
-            border: none;
-            border-radius: 10px;
-            padding: 12px 20px;
-            background: #9b496b;
-            color: white;
-            font-size: 14px;
-            cursor: pointer;
-        }}
-
-        @media (max-width: 480px) {{
-            .bebes {{
-                grid-template-columns: 1fr;
+        <style>
+            * {{
+                box-sizing: border-box;
             }}
-        }}
 
-        @media print {{
             body {{
-                background: white;
-                padding: 0;
+                margin: 0;
+                padding: 3px;
+                font-family: Arial, Helvetica, sans-serif;
+                color: #70475b;
+                background: #ffffff;
             }}
 
-            .tarjeta {{
-                border: 2px solid #e5bfd0;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
+            #tarjeta {{
+                width: 100%;
+                min-height: 890px;
+                padding: 42px 35px 32px;
+                background: #f8eaf0;
+                border: 2px solid #e3c4d0;
+                border-radius: 28px;
+                text-align: center;
+                overflow: hidden;
+            }}
+
+            h1 {{
+                color: #98546f;
+                font-size: 32px;
+                margin: 18px 0 26px;
+            }}
+
+            .felicidades {{
+                color: #98546f;
+                font-size: 29px;
+                margin: 22px 0 26px;
+            }}
+
+            .padres {{
+                color: #704052;
+                font-size: 35px;
+                margin: 24px 0;
+            }}
+
+            .anuncio {{
+                color: #98546f;
+                font-size: 32px;
+                margin: 22px 0;
+            }}
+
+            .subtitulo {{
+                font-size: 20px;
+                margin: 24px 0 26px;
+            }}
+
+            .tipo {{
+                font-size: 18px;
+                font-weight: bold;
+                color: #98546f;
+            }}
+
+            .bebes {{
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: flex-start;
+                align-items: stretch;
+                gap: 22px;
+                margin: 22px 0;
+                text-align: left;
+            }}
+
+            .bebe {{
+                width: 400px;
+                max-width: 100%;
+                min-height: 350px;
+                background: #ffffff;
+                border-radius: 19px;
+                padding: 25px 18px;
+                color: #70475b;
+                overflow-wrap: anywhere;
+            }}
+
+            .bebe h3 {{
+                text-align: center;
+                font-size: 23px;
+                color: #98546f;
+                margin: 15px 0 25px;
+            }}
+
+            .bebe h2 {{
+                text-align: center;
+                font-size: 29px;
+                color: #704052;
+                margin: 22px 0;
+            }}
+
+            .bebe .raza {{
+                font-size: 20px;
+                color: #704052;
+                margin: 20px 0 25px;
+            }}
+
+            .detalle {{
+                font-size: 20px;
+                line-height: 1.35;
+            }}
+
+            .detalle strong {{
+                display: block;
+                margin-top: 5px;
+                font-size: 20px;
+            }}
+
+            .detalle ul {{
+                padding-left: 25px;
+                margin-top: 16px;
+                margin-bottom: 12px;
+            }}
+
+            .mes {{
+                font-size: 20px;
+                margin-top: 32px;
+                color: #70475b;
+            }}
+
+            .pie {{
+                color: #98677d;
+                font-size: 14px;
+                margin-top: 32px;
+                line-height: 1.2;
+            }}
+
+            .mensaje {{
+                padding: 100px 20px;
+                font-size: 20px;
             }}
 
             .acciones {{
-                display: none;
+                display: flex;
+                justify-content: center;
+                gap: 12px;
+                margin: 18px auto;
+                flex-wrap: wrap;
             }}
-        }}
-    </style>
+
+            button {{
+                background: #98546f;
+                color: white;
+                border: none;
+                border-radius: 10px;
+                padding: 13px 24px;
+                font-size: 16px;
+                cursor: pointer;
+            }}
+
+            button:disabled {{
+                opacity: 0.6;
+                cursor: wait;
+            }}
+
+            @media print {{
+                .acciones {{
+                    display: none;
+                }}
+
+                body {{
+                    padding: 0;
+                }}
+            }}
+        </style>
     </head>
 
     <body>
 
-    <div class="tarjeta" id="tarjeta">
-        <h2>{titulo}</h2>
-        {contenido}
+        <div id="tarjeta">
+            {contenido}
 
-        <div class="pie">
-            OC Reproductive Simulator<br>
-            Registro de descendencia
+            <div class="pie">
+                OC some simulator<br>
+                Registro de descendencia
+            </div>
         </div>
-    </div>
 
-    <div class="acciones">
-        <button onclick="compartir()">
-            Compartir resultado
-        </button>
+        <div class="acciones">
+            <button id="compartir" onclick="compartir()">
+                Compartir imagen PNG
+            </button>
 
-        <button onclick="window.print()">
-            Imprimir / Guardar PDF
-        </button>
-    </div>
+            <button onclick="window.print()">
+                Imprimir tarjeta
+            </button>
+        </div>
 
-    <script>
-        async function compartir() {{
-            const texto = document.getElementById("tarjeta").innerText;
+        <script>
+            async function compartir() {{
 
-            if (navigator.share) {{
+                const tarjeta = document.getElementById("tarjeta");
+                const boton = document.getElementById("compartir");
+
+                boton.disabled = true;
+                boton.innerText = "Generando imagen...";
+
                 try {{
-                    await navigator.share({{
-                        title: "Resultado de reproducción",
-                        text: texto
-                    }});
-                }} catch (error) {{
-                    if (error.name !== "AbortError") {{
-                        copiar(texto);
-                    }}
-                }}
-            }} else {{
-                copiar(texto);
-            }}
-        }}
 
-        async function copiar(texto) {{
-            try {{
-                await navigator.clipboard.writeText(texto);
-                alert("¡Resultado copiado! Ya puedes compartirlo.");
-            }} catch (error) {{
-                alert("No fue posible copiar automáticamente el resultado.");
+                    if (typeof html2canvas === "undefined") {{
+                        throw new Error("No se pudo cargar html2canvas.");
+                    }}
+
+                    const canvas = await html2canvas(tarjeta, {{
+                        scale: 2,
+                        backgroundColor: "#f8eaf0",
+                        useCORS: true,
+                        logging: false
+                    }});
+
+                    const blob = await new Promise(resolve => {{
+                        canvas.toBlob(resolve, "image/png");
+                    }});
+
+                    if (!blob) {{
+                        throw new Error("No se pudo generar la imagen.");
+                    }}
+
+                    const archivo = new File(
+                        [blob],
+                        "anuncio-de-nacimiento.png",
+                        {{ type: "image/png" }}
+                    );
+
+                    if (
+                        navigator.share &&
+                        navigator.canShare &&
+                        navigator.canShare({{ files: [archivo] }})
+                    ) {{
+
+                        await navigator.share({{
+                            title: "¡Anuncio de nacimiento!",
+                            text: "¡Mira el resultado de mi simulación!",
+                            files: [archivo]
+                        }});
+
+                    }} else {{
+
+                        const url = URL.createObjectURL(blob);
+                        const enlace = document.createElement("a");
+
+                        enlace.href = url;
+                        enlace.download = "anuncio-de-nacimiento.png";
+                        document.body.appendChild(enlace);
+                        enlace.click();
+                        enlace.remove();
+
+                        setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+                        alert(
+                            "La imagen PNG se descargó. " +
+                            "Ya puedes compartirla."
+                        );
+                    }}
+
+                }} catch (error) {{
+
+                    if (error.name !== "AbortError") {{
+                        alert(
+                            "No se pudo generar o compartir la imagen. " +
+                            "Intenta nuevamente."
+                        );
+                    }}
+
+                }} finally {{
+
+                    boton.disabled = false;
+                    boton.innerText = "Compartir imagen PNG";
+                }}
             }}
-        }}
-    </script>
+        </script>
 
     </body>
     </html>
     """
-
-    st.subheader("Tarjeta de resultado")
-
-    altura = 900 if registro["concebido"] else 430
 
     components.html(
         tarjeta,
@@ -868,7 +927,6 @@ def mostrar_resultado(registro):
             "No hubo embarazo durante el período seleccionado."
         )
 
-        mostrar_tarjeta_compartible(registro)
         return
 
     st.success("¡Ocurrió la concepción!")
@@ -905,7 +963,8 @@ def mostrar_resultado(registro):
     )
 
     st.write(
-        f"Multiplicador del efecto: ×{registro['multiplicador']:.2f}"
+        f"Multiplicador del efecto: "
+        f"×{registro['multiplicador']:.2f}"
     )
 
     if registro["identicos"]:
@@ -918,6 +977,7 @@ def mostrar_resultado(registro):
     st.subheader("Descendencia")
 
     for i, bebe in enumerate(registro["bebes"], start=1):
+
         with st.expander(
             f"Bebé {i}: {bebe['sexo']} — {bebe['raza']}",
             expanded=True
@@ -935,8 +995,6 @@ def mostrar_resultado(registro):
             for habilidad in bebe["habilidades"]:
                 st.write(f"- {habilidad}")
 
-    mostrar_tarjeta_compartible(registro)
-
 
 # =====================================================
 # 14. INTERFAZ DE PROGENITORES
@@ -948,7 +1006,9 @@ col_a, col_b = st.columns(2)
 
 
 def crear_progenitor(columna, letra):
+
     with columna:
+
         st.subheader(f"Progenitor {letra}")
 
         nombre = st.text_input(
@@ -980,6 +1040,7 @@ def crear_progenitor(columna, letra):
         )
 
         if raza == "Otra":
+
             raza_personalizada = st.text_input(
                 "Nombre de la raza personalizada",
                 key=f"otra_{letra}"
@@ -1020,6 +1081,7 @@ if gestante == "Progenitor A":
 else:
     progenitor_gestante = progenitor_b
     otro_progenitor = progenitor_a
+
 
 meses_intento = st.slider(
     "Meses intentando concebir",
@@ -1062,12 +1124,14 @@ efecto = st.selectbox(
 raza_favorecida = None
 
 if efecto == "Efecto arcano":
+
     st.info(
         "Multiplica la probabilidad de concepción "
         "entre ×1.30 y ×1.50. No modifica la herencia racial."
     )
 
 elif efecto == "Efecto de linaje":
+
     st.info(
         "Multiplica la probabilidad de concepción "
         "entre ×2.00 y ×2.50 y favorece un linaje "
@@ -1108,6 +1172,7 @@ if st.button(
     type="primary",
     use_container_width=True
 ):
+
     rng = random.Random(
         None if semilla == 0 else int(semilla)
     )
@@ -1140,6 +1205,7 @@ if st.button(
     }
 
     if resultado["concebido"]:
+
         cantidad, identicos = calcular_numero_bebes(
             progenitor_gestante["categoria"],
             progenitor_a["raza"],
@@ -1185,9 +1251,11 @@ if "historial" not in st.session_state:
 historial = st.session_state.historial
 
 if historial:
+
     indices = list(range(len(historial)))
 
     def etiqueta_historial(indice):
+
         r = historial[indice]
 
         nombre_a = r["progenitor_a"]["nombre"]
@@ -1258,7 +1326,18 @@ if historial:
 
     mostrar_resultado(registro)
 
+    st.divider()
+    st.subheader("Tarjeta de nacimiento")
+
+    st.caption(
+        "Esta tarjeta conserva el diseño original y puede "
+        "compartirse como imagen PNG."
+    )
+
+    mostrar_tarjeta_compartible(registro)
+
     if st.button("Borrar todo el historial"):
+
         st.session_state.historial = []
 
         if "registro_seleccionado" in st.session_state:
@@ -1267,6 +1346,7 @@ if historial:
         st.rerun()
 
 else:
+
     st.caption(
         "Todavía no hay simulaciones guardadas. "
         "Los resultados aparecerán aquí."
