@@ -1,33 +1,118 @@
-
 MESES = [
     "Enero", "Febrero", "Marzo", "Abril",
     "Mayo", "Junio", "Julio", "Agosto",
     "Septiembre", "Octubre", "Noviembre", "Diciembre"
 ]
 
+# Categorías principales.
+CATEGORIAS = [
+    "Linaje humanoide",
+    "Linaje feral",
+    "Linaje marino",
+    "Linaje de ultratumba",
+    "Linaje dracónico",
+    "Linaje mixto"
+]
+
+DESCRIPCIONES_FERAL = {
+    "Canino": (
+        "Criaturas con características reproductivas semejantes "
+        "a lobos, zorros, perros y otros cánidos."
+    ),
+    "Felino": (
+        "Criaturas con características semejantes a gatos y otros felinos."
+    ),
+    "Lagomorfo": (
+        "Criaturas semejantes a conejos y liebres, generalmente "
+        "con camadas numerosas."
+    ),
+    "Otros mamíferos": (
+        "Mamíferos que no pertenecen a las categorías anteriores."
+    ),
+    "Aves": (
+        "Criaturas ovíparas con reproducción y puestas semejantes a las aves."
+    ),
+    "Reptiles": (
+        "Criaturas ovíparas con características semejantes a reptiles."
+    )
+}
+
+CATEGORIAS_FERAL = list(DESCRIPCIONES_FERAL.keys())
+
+RAZAS_FERAL = {
+    "Canino": [
+        "Lobo",
+        "Kitsune",
+        "Perro",
+        "Chacal",
+        "Coyote",
+        "Otro cánido"
+    ],
+    "Felino": [
+        "Gato",
+        "León",
+        "Tigre",
+        "Lince",
+        "Otro felino"
+    ],
+    "Lagomorfo": [
+        "Conejo",
+        "Liebre",
+        "Otro lagomorfo"
+    ],
+    "Otros mamíferos": [
+        "Ciervo",
+        "Oso",
+        "Murciélago",
+        "Roedor",
+        "Otro mamífero"
+    ],
+    "Aves": [
+        "Cuervo",
+        "Búho",
+        "Águila",
+        "Cisne",
+        "Otra ave"
+    ],
+    "Reptiles": [
+        "Serpiente",
+        "Lagarto",
+        "Gecko",
+        "Tortuga",
+        "Cocodrilo",
+        "Otro reptil"
+    ]
+}
+
 RAZAS_POR_CATEGORIA = {
     "Linaje humanoide": [
         "Humano", "Ángel", "Demonio", "Elfo",
         "Brujo", "Hada", "Otra"
     ],
-    "Linaje feral": [
-        "Lobo", "Zorro", "Kitsune", "Otra"
+    "Linaje marino": [
+        "Sirena", "Tritón", "Kelpie", "Otra"
     ],
     "Linaje de ultratumba": [
         "Vampiro", "Fantasma", "No muerto", "Otra"
     ],
-    "Linaje marino": [
-        "Sirena", "Tritón", "Kelpie", "Otra"
+    "Linaje dracónico": [
+        "Dragón clásico",
+        "Dragón alado",
+        "Dragón serpentino",
+        "Dragón marino",
+        "Dragón terrestre",
+        "Otro dragón"
     ]
 }
 
-CATEGORIAS = list(RAZAS_POR_CATEGORIA.keys())
-
+# Modificadores de pareja.
 MODIFICADORES_CATEGORIA = {
     "Linaje humanoide": 1.00,
     "Linaje feral": 1.30,
+    "Linaje marino": 1.00,
     "Linaje de ultratumba": 0.50,
-    "Linaje marino": 1.00
+    "Linaje dracónico": 1.00,
+    "Linaje mixto": 1.00
 }
 
 HABILIDADES = {
@@ -48,16 +133,91 @@ HABILIDADES = {
         "Instintos lupinos",
         "Posible descontrol durante la luna llena"
     ],
-    "Zorro": [
-        "Agilidad elevada",
-        "Oído y olfato desarrollados",
-        "Instintos de zorro"
-    ],
     "Kitsune": [
         "Transformación",
         "Magia espiritual",
         "Sentidos agudizados",
         "Posible manifestación de colas"
+    ],
+    "Perro": [
+        "Olfato desarrollado",
+        "Oído sensible",
+        "Instintos caninos"
+    ],
+    "Gato": [
+        "Agilidad elevada",
+        "Equilibrio excepcional",
+        "Visión nocturna"
+    ],
+    "Conejo": [
+        "Oído sensible",
+        "Agilidad",
+        "Instinto de alerta"
+    ],
+    "Cuervo": [
+        "Vuelo",
+        "Gran memoria",
+        "Percepción visual desarrollada"
+    ],
+    "Búho": [
+        "Vuelo silencioso",
+        "Visión nocturna",
+        "Oído desarrollado"
+    ],
+    "Águila": [
+        "Vuelo",
+        "Visión de largo alcance",
+        "Garras fuertes"
+    ],
+    "Serpiente": [
+        "Flexibilidad",
+        "Percepción de vibraciones",
+        "Sensibilidad térmica"
+    ],
+    "Lagarto": [
+        "Regeneración parcial",
+        "Agilidad",
+        "Adaptación térmica"
+    ],
+    "Gecko": [
+        "Adherencia a superficies",
+        "Agilidad",
+        "Regeneración parcial"
+    ],
+    "Tortuga": [
+        "Resistencia",
+        "Longevidad",
+        "Protección natural"
+    ],
+    "Cocodrilo": [
+        "Gran fuerza",
+        "Resistencia",
+        "Adaptación acuática"
+    ],
+    "Dragón clásico": [
+        "Aliento elemental",
+        "Vuelo",
+        "Escamas resistentes"
+    ],
+    "Dragón alado": [
+        "Vuelo",
+        "Garras",
+        "Escamas resistentes"
+    ],
+    "Dragón serpentino": [
+        "Flexibilidad",
+        "Afinidad elemental",
+        "Movimiento serpentino"
+    ],
+    "Dragón marino": [
+        "Respiración acuática",
+        "Afinidad con el agua",
+        "Escamas resistentes"
+    ],
+    "Dragón terrestre": [
+        "Gran fuerza",
+        "Resistencia",
+        "Afinidad con la tierra"
     ],
     "Brujo": [
         "Magia natural",
@@ -87,8 +247,7 @@ HABILIDADES = {
         "Alas",
         "Generación de polvo mágico",
         "Cambio de tamaño",
-        "Comunicación con plantas y animales",
-        "Capacidad de hacer crecer plantas"
+        "Comunicación con plantas y animales"
     ],
     "Sirena": [
         "Respiración bajo el agua",
@@ -103,8 +262,7 @@ HABILIDADES = {
     "Kelpie": [
         "Forma equina acuática",
         "Transformación entre forma equina y humanoide",
-        "Afinidad con cuerpos de agua",
-        "Velocidad en el agua"
+        "Afinidad con cuerpos de agua"
     ],
     "No muerto": [
         "Fisiología no muerta",
