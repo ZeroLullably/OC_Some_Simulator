@@ -388,7 +388,6 @@ def elegir_raza_principal(composicion, rng):
 # =====================================================
 
 def heredar_habilidades(raza_principal, composicion, rng):
-
     habilidades_principales = HABILIDADES.get(
         raza_principal,
         ["Rasgos por definir"]
@@ -513,30 +512,29 @@ def generar_hermanos(
 
 
 # =====================================================
-# 12. TARJETA DE NACIMIENTO COMPARTIBLE
+# 12. TARJETA DE NACIMIENTO EN PNG
 # =====================================================
-
-def escapar(valor):
-    return html.escape(str(valor))
-
 
 def mostrar_tarjeta_compartible(registro):
 
-    nombre_a = escapar(registro["progenitor_a"]["nombre"])
-    nombre_b = escapar(registro["progenitor_b"]["nombre"])
+    nombre_a = html.escape(registro["progenitor_a"]["nombre"])
+    nombre_b = html.escape(registro["progenitor_b"]["nombre"])
 
     if not registro["concebido"]:
+
         contenido = """
-        <div class="mensaje">
-            <h2>¡Aún no hay anuncio de nacimiento!</h2>
-            <p>No hubo concepción durante el período seleccionado.</p>
-        </div>
+        <h1>¡Anuncio de nacimiento!</h1>
+        <h2 class="felicidades">¡Todavía no hay novedades!</h2>
+        <p class="subtitulo">
+            No hubo concepción durante el período seleccionado.
+        </p>
         """
-        altura = 430
+
+        altura = 500
 
     else:
-        cantidad = len(registro["bebes"])
 
+        cantidad = len(registro["bebes"])
         tarjetas_bebes = ""
 
         for i, bebe in enumerate(registro["bebes"], start=1):
@@ -545,19 +543,20 @@ def mostrar_tarjeta_compartible(registro):
 
             for raza, porcentaje in bebe["composicion"].items():
                 composicion_html += (
-                    f"<div>{escapar(raza)}: {porcentaje:.0f}%</div>"
+                    f"<div>{html.escape(str(raza))}: "
+                    f"{porcentaje:.0f}%</div>"
                 )
 
             habilidades_html = "".join(
-                f"<li>{escapar(habilidad)}</li>"
+                f"<li>{html.escape(str(habilidad))}</li>"
                 for habilidad in bebe["habilidades"]
             )
 
             tarjetas_bebes += f"""
             <div class="bebe">
                 <h3>Bebé #{i}</h3>
-                <h2>{escapar(bebe["sexo"])}</h2>
-                <h3 class="raza">{escapar(bebe["raza"])}</h3>
+                <h2>{html.escape(str(bebe["sexo"]))}</h2>
+                <h3 class="raza">{html.escape(str(bebe["raza"]))}</h3>
 
                 <div class="detalle">
                     <strong>Composición de linaje</strong>
@@ -589,9 +588,13 @@ def mostrar_tarjeta_compartible(registro):
 
         <h1 class="padres">{nombre_a} y {nombre_b}</h1>
 
-        <h2 class="anuncio">¡Han tenido {cantidad} bebé{"s" if cantidad != 1 else ""}!</h2>
+        <h2 class="anuncio">
+            ¡Han tenido {cantidad} bebé{"s" if cantidad != 1 else ""}!
+        </h2>
 
-        <p class="subtitulo">¡Un nuevo integrante ha llegado!</p>
+        <p class="subtitulo">
+            ¡Un nuevo integrante ha llegado!
+        </p>
 
         {extra}
 
@@ -628,7 +631,7 @@ def mostrar_tarjeta_compartible(registro):
 
             #tarjeta {{
                 width: 100%;
-                min-height: 890px;
+                min-height: 430px;
                 padding: 42px 35px 32px;
                 background: #f8eaf0;
                 border: 2px solid #e3c4d0;
@@ -743,17 +746,10 @@ def mostrar_tarjeta_compartible(registro):
                 line-height: 1.2;
             }}
 
-            .mensaje {{
-                padding: 100px 20px;
-                font-size: 20px;
-            }}
-
             .acciones {{
                 display: flex;
                 justify-content: center;
-                gap: 12px;
                 margin: 18px auto;
-                flex-wrap: wrap;
             }}
 
             button {{
@@ -769,16 +765,6 @@ def mostrar_tarjeta_compartible(registro):
             button:disabled {{
                 opacity: 0.6;
                 cursor: wait;
-            }}
-
-            @media print {{
-                .acciones {{
-                    display: none;
-                }}
-
-                body {{
-                    padding: 0;
-                }}
             }}
         </style>
     </head>
@@ -796,11 +782,7 @@ def mostrar_tarjeta_compartible(registro):
 
         <div class="acciones">
             <button id="compartir" onclick="compartir()">
-                Compartir imagen PNG
-            </button>
-
-            <button onclick="window.print()">
-                Imprimir tarjeta
+                Copiar imagen PNG
             </button>
         </div>
 
@@ -831,59 +813,102 @@ def mostrar_tarjeta_compartible(registro):
                     }});
 
                     if (!blob) {{
-                        throw new Error("No se pudo generar la imagen.");
+                        throw new Error("No se pudo generar el PNG.");
                     }}
 
-                    const archivo = new File(
-                        [blob],
-                        "anuncio-de-nacimiento.png",
-                        {{ type: "image/png" }}
-                    );
+                    // PRIMER INTENTO: copiar la imagen.
+                    try {{
 
-                    if (
-                        navigator.share &&
-                        navigator.canShare &&
-                        navigator.canShare({{ files: [archivo] }})
-                    ) {{
+                        if (
+                            navigator.clipboard &&
+                            window.ClipboardItem
+                        ) {{
 
-                        await navigator.share({{
-                            title: "¡Anuncio de nacimiento!",
-                            text: "¡Mira el resultado de mi simulación!",
-                            files: [archivo]
-                        }});
+                            const item = new ClipboardItem({{
+                                "image/png": blob
+                            }});
 
-                    }} else {{
+                            await navigator.clipboard.write([item]);
 
-                        const url = URL.createObjectURL(blob);
-                        const enlace = document.createElement("a");
+                            alert(
+                                "¡Imagen PNG copiada! " +
+                                "Ya puedes pegarla."
+                            );
 
-                        enlace.href = url;
-                        enlace.download = "anuncio-de-nacimiento.png";
-                        document.body.appendChild(enlace);
-                        enlace.click();
-                        enlace.remove();
+                            return;
+                        }}
 
-                        setTimeout(() => URL.revokeObjectURL(url), 2000);
-
-                        alert(
-                            "La imagen PNG se descargó. " +
-                            "Ya puedes compartirla."
+                    }} catch (error) {{
+                        console.log(
+                            "No se pudo copiar directamente:",
+                            error
                         );
                     }}
+
+                    // SEGUNDO INTENTO: compartir como archivo.
+                    try {{
+
+                        const archivo = new File(
+                            [blob],
+                            "anuncio-de-nacimiento.png",
+                            {{ type: "image/png" }}
+                        );
+
+                        if (
+                            navigator.share &&
+                            navigator.canShare &&
+                            navigator.canShare({{ files: [archivo] }})
+                        ) {{
+
+                            await navigator.share({{
+                                title: "¡Anuncio de nacimiento!",
+                                files: [archivo]
+                            }});
+
+                            return;
+                        }}
+
+                    }} catch (error) {{
+
+                        if (error.name === "AbortError") {{
+                            return;
+                        }}
+                    }}
+
+                    // ÚLTIMO RECURSO: descargar el PNG.
+                    const url = URL.createObjectURL(blob);
+                    const enlace = document.createElement("a");
+
+                    enlace.href = url;
+                    enlace.download = "anuncio-de-nacimiento.png";
+
+                    document.body.appendChild(enlace);
+                    enlace.click();
+                    enlace.remove();
+
+                    setTimeout(
+                        () => URL.revokeObjectURL(url),
+                        2000
+                    );
+
+                    alert(
+                        "Tu imagen PNG se descargó. " +
+                        "Ya puedes compartirla."
+                    );
 
                 }} catch (error) {{
 
-                    if (error.name !== "AbortError") {{
-                        alert(
-                            "No se pudo generar o compartir la imagen. " +
-                            "Intenta nuevamente."
-                        );
-                    }}
+                    console.error(error);
+
+                    alert(
+                        "No se pudo generar la imagen. " +
+                        "Intenta nuevamente."
+                    );
 
                 }} finally {{
 
                     boton.disabled = false;
-                    boton.innerText = "Compartir imagen PNG";
+                    boton.innerText = "Copiar imagen PNG";
                 }}
             }}
         </script>
@@ -906,6 +931,7 @@ def mostrar_tarjeta_compartible(registro):
 def mostrar_resultado(registro):
 
     if not registro["concebido"]:
+
         st.error("No ocurrió la concepción.")
 
         st.write(
@@ -982,6 +1008,7 @@ def mostrar_resultado(registro):
             f"Bebé {i}: {bebe['sexo']} — {bebe['raza']}",
             expanded=True
         ):
+
             st.write(f"**Sexo:** {bebe['sexo']}")
             st.write(f"**Raza principal:** {bebe['raza']}")
 
@@ -1239,7 +1266,7 @@ if st.button(
 
 
 # =====================================================
-# 18. HISTORIAL INTERACTIVO
+# 18. HISTORIAL DE SIMULACIONES
 # =====================================================
 
 st.divider()
@@ -1330,8 +1357,8 @@ if historial:
     st.subheader("Tarjeta de nacimiento")
 
     st.caption(
-        "Esta tarjeta conserva el diseño original y puede "
-        "compartirse como imagen PNG."
+        "Copia la tarjeta como imagen PNG. "
+        "Si el navegador no permite copiarla, se descargará automáticamente."
     )
 
     mostrar_tarjeta_compartible(registro)
