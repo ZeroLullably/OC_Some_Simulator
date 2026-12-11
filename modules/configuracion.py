@@ -47,46 +47,37 @@ CATEGORIAS_FERAL = list(DESCRIPCIONES_FERAL.keys())
 
 RAZAS_FERAL = {
     "Canino": [
-        "Lobo",
-        "Kitsune",
-        "Perro",
-        "Chacal",
-        "Coyote",
-        "Otro cánido"
+        "Lobo", "Kitsune", "Perro", "Chacal",
+        "Coyote", "Otro cánido"
     ],
     "Felino": [
-        "Gato",
-        "León",
-        "Tigre",
-        "Lince",
-        "Otro felino"
+        "Gato", "León", "Tigre", "Lince", "Otro felino"
     ],
     "Lagomorfo": [
-        "Conejo",
-        "Liebre",
-        "Otro lagomorfo"
+        "Conejo", "Liebre", "Otro lagomorfo"
     ],
     "Otros mamíferos": [
-        "Ciervo",
-        "Oso",
-        "Murciélago",
-        "Roedor",
-        "Otro mamífero"
+        "Ciervo", "Oso", "Murciélago",
+        "Roedor", "Otro mamífero"
     ],
     "Aves": [
-        "Cuervo",
-        "Búho",
-        "Águila",
-        "Cisne",
-        "Otra ave"
+        "Cuervo", "Búho", "Águila", "Cisne", "Otra ave"
     ],
-    "Reptiles": [
-        "Serpiente",
-        "Lagarto",
-        "Gecko",
-        "Tortuga",
-        "Cocodrilo",
-        "Otro reptil"
+    "Reptiles": []
+}
+
+RAZAS_REPTILES_POR_TIPO = {
+    "Pequeño": [
+        "Gecko", "Camaleón", "Anolis", "Lagartija",
+        "Esquinco", "Otro reptil pequeño"
+    ],
+    "Serpentino": [
+        "Serpiente", "Boa", "Pitón", "Víbora",
+        "Cobra", "Otro reptil serpentino"
+    ],
+    "Grande": [
+        "Iguana", "Dragón de Komodo", "Tortuga gigante",
+        "Cocodrilo", "Caimán", "Otro reptil grande"
     ]
 }
 
@@ -112,7 +103,6 @@ RAZAS_POR_CATEGORIA = {
         "Vampiro", "Fantasma", "No muerto", "Otra"
     ],
     "Linaje dracónico": [
-        "Dragón clásico",
         "Dragón alado",
         "Dragón serpentino",
         "Dragón marino",
@@ -277,11 +267,6 @@ HABILIDADES = {
         "Transformación entre forma equina y humanoide",
         "Afinidad con cuerpos de agua"
     ],
-    "Dragón clásico": [
-        "Aliento elemental",
-        "Vuelo",
-        "Escamas resistentes"
-    ],
     "Dragón alado": [
         "Vuelo",
         "Garras",
@@ -301,6 +286,11 @@ HABILIDADES = {
         "Gran fuerza",
         "Resistencia",
         "Afinidad con la tierra"
+    ],
+    "Otro dragón": [
+        "Características dracónicas personalizadas",
+        "Escamas resistentes",
+        "Afinidad dracónica"
     ]
 }
 
@@ -312,14 +302,22 @@ def obtener_habilidades(raza):
     )
 
 
-def obtener_razas_de_linaje(linaje, categoria_feral=None):
-    """
-    Devuelve las razas disponibles para un linaje.
-    """
+def obtener_razas_de_linaje(
+    linaje,
+    categoria_feral=None,
+    subcategoria_reptil=None
+):
+    """Devuelve las razas disponibles según el linaje y subtipo."""
 
     if linaje == "Linaje feral":
         if categoria_feral not in RAZAS_FERAL:
             return []
+
+        if categoria_feral == "Reptiles":
+            return RAZAS_REPTILES_POR_TIPO.get(
+                subcategoria_reptil,
+                []
+            )
 
         return RAZAS_FERAL[categoria_feral]
 
