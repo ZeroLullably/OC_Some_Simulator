@@ -43,7 +43,17 @@ DESCRIPCIONES_FERAL = {
     )
 }
 
-CATEGORIAS_FERAL = list(DESCRIPCIONES_FERAL.keys())
+# El orden visual se define aquí.
+# "Canino" se conserva como clave interna para no afectar
+# las distribuciones ni las razas existentes.
+CATEGORIAS_FERAL = [
+    "Canino",
+    "Felino",
+    "Lagomorfo",
+    "Aves",
+    "Reptiles",
+    "Otros mamíferos"
+]
 
 RAZAS_FERAL = {
     "Canino": [
