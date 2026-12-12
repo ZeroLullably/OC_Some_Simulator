@@ -223,6 +223,27 @@ def aplicar_tema():
             box-shadow: none !important;
         }}
 
+        /* Streamlit/BaseWeb may put the visible outline on a nested wrapper. */
+        [data-testid="stTextInput"] [data-baseweb="input"],
+        [data-testid="stTextInput"] [data-baseweb="input"] *,
+        [data-testid="stNumberInput"] [data-baseweb="input"],
+        [data-testid="stNumberInput"] [data-baseweb="input"] *,
+        [data-testid="stDateInput"] [data-baseweb="input"],
+        [data-testid="stDateInput"] [data-baseweb="input"] *,
+        [data-testid="stTextArea"] [data-baseweb="textarea"],
+        [data-testid="stTextArea"] [data-baseweb="textarea"] * {{
+            border-color: {c["borde"]} !important;
+            outline-color: {c["borde"]} !important;
+        }}
+
+        [data-testid="stTextInput"] [data-baseweb="input"]:focus-within *,
+        [data-testid="stNumberInput"] [data-baseweb="input"]:focus-within *,
+        [data-testid="stDateInput"] [data-baseweb="input"]:focus-within *,
+        [data-testid="stTextArea"] [data-baseweb="textarea"]:focus-within * {{
+            border-color: {c["principal"]} !important;
+            outline-color: {c["principal"]} !important;
+        }}
+
         [data-testid="stTextInput"] [data-baseweb="input"]:focus-within > div,
         [data-testid="stNumberInput"] [data-baseweb="input"]:focus-within > div,
         [data-testid="stDateInput"] [data-baseweb="input"]:focus-within > div,
@@ -340,7 +361,22 @@ def aplicar_tema():
         }}
 
         [data-baseweb="radio"] > div:first-child {{
+            border-color: {c["borde"]} !important;
+            background-color: {c["superficie_selector"]} !important;
+        }}
+
+        [data-baseweb="radio"] > div:first-child > div {{
+            background-color: {c["superficie_selector"]} !important;
+            box-shadow: none !important;
+        }}
+
+        [data-baseweb="radio"]:has(input:checked) > div:first-child {{
             border-color: {c["principal"]} !important;
+            background-color: {c["principal"]} !important;
+        }}
+
+        [data-baseweb="radio"]:has(input:checked) > div:first-child > div {{
+            background-color: {c["principal"]} !important;
         }}
 
         [data-baseweb="radio"] input:checked + div,
