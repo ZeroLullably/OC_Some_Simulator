@@ -158,6 +158,11 @@ def aplicar_tema():
             color: {c["texto"]} !important;
         }}
 
+        [data-testid="stSidebar"] {{
+            border-right: 1px solid {c["borde"]} !important;
+            box-shadow: none !important;
+        }}
+
         [data-testid="stSidebar"] h1,
         [data-testid="stSidebar"] h2,
         [data-testid="stSidebar"] h3,
@@ -198,10 +203,21 @@ def aplicar_tema():
 
         [data-baseweb="input"] > div,
         [data-baseweb="textarea"] > div,
+        [data-testid="stTextInput"] [data-baseweb="input"] > div,
         [data-testid="stNumberInput"] [data-baseweb="input"] > div {{
             background-color: {c["superficie_selector"]} !important;
             border: 1px solid {c["borde"]} !important;
+            outline: none !important;
             box-shadow: none !important;
+        }}
+
+        [data-baseweb="input"] > div:focus-within,
+        [data-baseweb="textarea"] > div:focus-within,
+        [data-testid="stTextInput"] [data-baseweb="input"] > div:focus-within,
+        [data-testid="stNumberInput"] [data-baseweb="input"] > div:focus-within {{
+            border-color: {c["principal"]} !important;
+            outline: none !important;
+            box-shadow: 0 0 0 1px {c["principal"]} !important;
         }}
 
         input::placeholder,
@@ -214,7 +230,8 @@ def aplicar_tema():
         [data-testid="stTextInput"] button {{
             background-color: {c["superficie_secundaria"]} !important;
             color: {c["texto"]} !important;
-            border-color: {c["borde"]} !important;
+            border: 1px solid {c["borde"]} !important;
+            box-shadow: none !important;
         }}
 
         [data-testid="stTextInput"] button svg {{
@@ -397,7 +414,8 @@ def aplicar_tema():
         [data-testid="stNumberInput"] button {{
             background-color: {c["superficie_secundaria"]} !important;
             color: {c["texto"]} !important;
-            border-color: {c["borde"]} !important;
+            border: 1px solid {c["borde"]} !important;
+            box-shadow: none !important;
         }}
 
         [data-testid="stNumberInput"] button * {{
