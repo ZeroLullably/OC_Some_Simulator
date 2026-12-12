@@ -1,5 +1,10 @@
+[server]
+headless = true
+
 [theme]
 base = "light"
+showWidgetBorder = true
+showSidebarBorder = true
 
 [theme.light]
 primaryColor = "#A96845"
@@ -13,4 +18,8 @@ primaryColor = "#E8B28F"
 backgroundColor = "#241D1A"
 secondaryBackgroundColor = "#322721"
 textColor = "#FFF4ED"
-borderColor = "#403027"
+borderColor = "#705343"
+
+[browser]
+gatherUsageStats = false
+
