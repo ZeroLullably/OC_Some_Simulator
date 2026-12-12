@@ -79,6 +79,15 @@ def aplicar_tema():
         ========================================== */
 
         :root {{
+            /* Streamlit theme tokens used by built-in widgets. */
+            --st-primary-color: {c["principal"]};
+            --st-background-color: {c["fondo"]};
+            --st-secondary-background-color: {c["superficie"]};
+            --st-text-color: {c["texto"]};
+            --st-border-color: {c["borde"]};
+            --st-widget-border-color: {c["borde"]};
+
+            /* Legacy and app-specific tokens. */
             --primary-color: {c["principal"]};
             --background-color: {c["fondo"]};
             --secondary-background-color: {c["superficie"]};
