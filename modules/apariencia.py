@@ -111,9 +111,10 @@ def obtener_colores_tema():
     if nombre not in PALETAS:
         nombre = "Durazno"
 
-    tipo = obtener_tipo_tema_streamlit()
+    tipo_streamlit = obtener_tipo_tema_streamlit()
+    tipo = "oscuro" if tipo_streamlit == "dark" else "claro"
     colores = dict(PALETAS[nombre][tipo])
-    colores["oscuro"] = tipo == "dark"
+    colores["oscuro"] = tipo_streamlit == "dark"
     colores["paleta"] = nombre
     colores["muestra"] = PALETAS[nombre]["muestra"]
     colores["paletas"] = list(PALETAS)
