@@ -210,20 +210,23 @@ def aplicar_tema():
             color-scheme: {"dark" if c["oscuro"] else "light"};
         }}
 
-        [data-baseweb="input"] > div,
-        [data-baseweb="textarea"] > div,
         [data-testid="stTextInput"] [data-baseweb="input"] > div,
-        [data-testid="stNumberInput"] [data-baseweb="input"] > div {{
+        [data-testid="stNumberInput"] [data-baseweb="input"] > div,
+        [data-testid="stDateInput"] [data-baseweb="input"] > div,
+        [data-testid="stTextArea"] [data-baseweb="textarea"] > div,
+        [data-testid="stTextInput"] div[data-baseweb="base-input"],
+        [data-testid="stNumberInput"] div[data-baseweb="base-input"],
+        [data-testid="stDateInput"] div[data-baseweb="base-input"] {{
             background-color: {c["superficie_selector"]} !important;
             border: 1px solid {c["borde"]} !important;
             outline: none !important;
             box-shadow: none !important;
         }}
 
-        [data-baseweb="input"] > div:focus-within,
-        [data-baseweb="textarea"] > div:focus-within,
-        [data-testid="stTextInput"] [data-baseweb="input"] > div:focus-within,
-        [data-testid="stNumberInput"] [data-baseweb="input"] > div:focus-within {{
+        [data-testid="stTextInput"] [data-baseweb="input"]:focus-within > div,
+        [data-testid="stNumberInput"] [data-baseweb="input"]:focus-within > div,
+        [data-testid="stDateInput"] [data-baseweb="input"]:focus-within > div,
+        [data-testid="stTextArea"] [data-baseweb="textarea"]:focus-within > div {{
             border-color: {c["principal"]} !important;
             outline: none !important;
             box-shadow: 0 0 0 1px {c["principal"]} !important;
@@ -237,10 +240,16 @@ def aplicar_tema():
         }}
 
         [data-testid="stTextInput"] button {{
-            background-color: {c["superficie_secundaria"]} !important;
+            background-color: transparent !important;
             color: {c["texto"]} !important;
-            border: 1px solid {c["borde"]} !important;
+            border: 0 !important;
+            border-radius: 0 !important;
             box-shadow: none !important;
+        }}
+
+        [data-testid="stTextInput"] button:focus-visible {{
+            outline: 2px solid {c["principal"]} !important;
+            outline-offset: -2px !important;
         }}
 
         [data-testid="stTextInput"] button svg {{
