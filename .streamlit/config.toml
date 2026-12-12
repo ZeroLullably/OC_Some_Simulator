@@ -2,4 +2,4 @@
 headless = true
 
 [browser]
-gatherUsageStats = false
+gatherUsageStats = true
