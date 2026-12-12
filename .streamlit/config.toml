@@ -1,5 +1,15 @@
 [server]
 headless = true
 
+[theme]
+base = "light"
+primaryColor = "#A96845"
+backgroundColor = "#FFF8F3"
+secondaryBackgroundColor = "#FCEDE3"
+textColor = "#49352C"
+borderColor = "#E7CDBD"
+showWidgetBorder = true
+showSidebarBorder = true
+
 [browser]
 gatherUsageStats = false
