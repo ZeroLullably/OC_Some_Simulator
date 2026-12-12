@@ -17,7 +17,7 @@ st.set_page_config(
 
 # Barra lateral
 mostrar_modo_admin()
-mostrar_controles_apariencia()
+#mostrar_controles_apariencia()
 
 # Contenido principal
 st.title("OC some simulator")
@@ -29,4 +29,4 @@ mostrar_notas()
 
 # Aplicar el tema al final para que sobrescriba
 # los estilos propios de los módulos de interfaz.
-aplicar_tema()
+#aplicar_tema()
